@@ -442,12 +442,13 @@ inter-events:none}
       <div class="ar" style="margin-top:8px">
         <div class="ai" onclick="diagTP()"><div class="aico" style="background:rgba(167,139,250,.12)">&#128101;</div><div class="abody"><div class="atitle">Agrupar &quot;TP - &quot;</div><div class="asub">Consolida em Transferencia para Thays</div></div><div class="aarr">&#8250;</div></div>
         <div class="ai" onclick="projetarRecorrencias()"><div class="aico" style="background:rgba(45,212,170,.12)">&#8635;</div><div class="abody"><div class="atitle">Projetar recorrencias</div><div class="asub">Cria os meses futuros das repeticoes</div></div><div class="aarr">&#8250;</div></div>
+        <div class="ai" onclick="preverAssinaturas()"><div class="aico" style="background:rgba(123,110,246,.12)">&#128241;</div><div class="abody"><div class="atitle">Assinaturas e fixas</div><div class="asub">Criar as recorrentes de Dez/26</div></div><div class="aarr">&#8250;</div></div>
         <div class="ai" onclick="limparDuplicatas()"><div class="aico" style="background:rgba(255,204,0,.1)">&#129529;</div><div class="abody"><div class="atitle">Limpar duplicatas</div><div class="asub">Remove lancamentos duplicados</div></div><div class="aarr">&#8250;</div></div>
         <div class="ai" onclick="exportData()"><div class="aico" style="background:rgba(77,166,255,.1)">&#128190;</div><div class="abody"><div class="atitle">Exportar backup</div><div class="asub">Salvar JSON</div></div><div class="aarr">&#8250;</div></div>
         <div class="ai" onclick="document.getElementById('ifile').click()"><div class="aico" style="background:rgba(77,166,255,.1)">&#128193;</div><div class="abody"><div class="atitle">Importar backup</div><div class="asub">Restaurar dados</div></div><div class="aarr">&#8250;</div></div>
       </div>
       <input id="ifile" type="file" accept=".json" style="display:none" onchange="importData(event)">
-      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.140.580</div>
+      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.141.581</div>
     </div>
   </div>
 
@@ -2409,7 +2410,7 @@ function openTxSheet(ex){
   var db=load(),cs={};db.fluxo.forEach(function(t){cs[t.conta]=1;});
   var cl=['Ifood','PJ Itau Nu'];Object.keys(cs).forEach(function(c){if(cl.indexOf(c)<0)cl.push(c);});
   var cc=ex?ex.conta:'Ifood';
-  var cats=['Receita','Moradia','Alimentacao','Saude','Educacao','Veiculo','Cartao','Transferencia TP','Juridico','Impostos','Investimento','Familia','Emprestimo','Casamento','Lazer','Viagem','Tecnologia','Compras','Venda','Outros'];
+  var cats=['Receita','Moradia','Alimentacao','Saude','Educacao','Veiculo','Cartao','Assinaturas','Servicos','Transferencia TP','Juridico','Impostos','Investimento','Familia','Emprestimo','Casamento','Lazer','Viagem','Tecnologia','Compras','Venda','Outros'];
   document.getElementById('stitle').textContent=editId?'Editar':'Nova Transacao';
   var curRec='nao',curQtd=12;
   if(ex&&ex.recId){curRec=ex.recTotal==='?'?'indef':'fixa';curQtd=ex.recTotal==='?'?12:Number(ex.recTotal)||12;}
@@ -2543,6 +2544,90 @@ function _dataNoMes(mes,dia){
    em cada mes, do mes atual ate N meses a frente. Usa como referencia
    o valor do primeiro mes aberto (mesma regra da propagacao).
    Grupos "TP" levam junto os itens do mes de referencia.          */
+/* ═══════════ ASSINATURAS E DESPESAS FIXAS RECORRENTES ═══════════
+   Lote pre-configurado. Cria um lancamento recorrente indeterminado
+   por item, a partir do mes de inicio. Idempotente: nao recria o que
+   ja existir (mesma descricao + conta).                            */
+var ASSIN_INICIO='2026-12', ASSIN_DIA=10;
+var ASSINATURAS=[
+  {desc:'Youse - Seguro auto', valor:365.40, cat:'Veiculo',     conta:'Nubank PJ'},
+  {desc:'Netlify',             valor:123.76, cat:'Tecnologia',  conta:'Nubank PJ'},
+  {desc:'ChatGPT',             valor:119.02, cat:'Tecnologia',  conta:'Nubank PJ'},
+  {desc:'Claude',              valor:118.40, cat:'Tecnologia',  conta:'Nubank PJ'},
+  {desc:'YouTube Familia',     valor:53.90,  cat:'Assinaturas', conta:'Nubank PJ'},
+  {desc:'Google One',          valor:49.99,  cat:'Assinaturas', conta:'Nubank PJ'},
+  {desc:'Spotify',             valor:40.90,  cat:'Assinaturas', conta:'Nubank PJ'},
+  {desc:'NuCel',               valor:50.00,  cat:'Servicos',    conta:'Nubank PF'},
+  {desc:'Nu Seguro Vida',      valor:33.32,  cat:'Saude',       conta:'Nubank PF'},
+  {desc:'iCloud+',             valor:19.90,  cat:'Assinaturas', conta:'A definir',
+   obs:'Forma de pagamento a definir'}
+];
+function _assinJaExiste(db,a){
+  return db.fluxo.some(function(t){
+    return t.descricao===a.desc&&t.conta===a.conta&&t.recId;
+  });
+}
+function preverAssinaturas(){
+  var db=load();
+  var novos=ASSINATURAS.filter(function(a){return !_assinJaExiste(db,a);});
+  var jaTem=ASSINATURAS.length-novos.length;
+  var tot=novos.reduce(function(s,a){return s+a.valor;},0);
+  var porConta={};
+  novos.forEach(function(a){porConta[a.conta]=(porConta[a.conta]||0)+a.valor;});
+  document.getElementById('stitle').textContent='Assinaturas recorrentes';
+  document.getElementById('sbody').innerHTML=
+    '<div style="background:linear-gradient(145deg,#1a1060,#0f1120);border:1px solid rgba(123,110,246,.25);border-radius:16px;padding:14px 16px;margin-bottom:14px">'+
+      '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accl);opacity:.85">A partir de '+mNome(ASSIN_INICIO)+' · dia '+ASSIN_DIA+'</div>'+
+      '<div style="font-size:24px;font-weight:800;color:var(--t1);letter-spacing:-.5px;margin-top:4px">'+fmt(tot)+'</div>'+
+      '<div style="font-size:12px;color:var(--t2);margin-top:3px">'+novos.length+' lancamento(s) mensais'+(jaTem?' · '+jaTem+' ja existe(m)':'')+'</div>'+
+      (Object.keys(porConta).length?'<div style="font-size:11px;color:var(--t3);margin-top:7px;line-height:1.6">'+
+        Object.keys(porConta).map(function(c){return c+': '+fmt(porConta[c]);}).join('<br>')+'</div>':'')+
+    '</div>'+
+    (novos.length===0
+      ? '<div style="background:rgba(0,212,170,.08);border:1px solid rgba(0,212,170,.25);border-radius:12px;padding:12px;font-size:12px;color:var(--grn)">Todas as assinaturas ja foram criadas.</div>'
+      : '<div style="max-height:40vh;overflow-y:auto;margin-bottom:12px">'+
+        novos.map(function(a){
+          return '<div style="display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--s2);border:1px solid var(--bdr);border-radius:11px;margin-bottom:6px">'+
+            '<div style="flex:1;min-width:0">'+
+              '<div style="font-size:13px;font-weight:700;color:var(--t1)">'+a.desc+'</div>'+
+              '<div style="font-size:10px;color:var(--t3);margin-top:2px">'+a.cat+' · '+a.conta+'</div>'+
+            '</div>'+
+            '<div style="font-size:13px;font-weight:800;color:var(--t1);white-space:nowrap">'+fmt(a.valor)+'</div>'+
+          '</div>';
+        }).join('')+'</div>'+
+        '<div style="font-size:11px;color:var(--t3);margin-bottom:12px;line-height:1.5">Cada um vira uma repeticao indeterminada, projetada por 12 meses. Os meses futuros nascem como Pendente.</div>'+
+        '<button onclick="importarAssinaturas()" class="savebtn">Criar '+novos.length+' lancamento(s)</button>')+
+    '<button onclick="closeSH()" class="delbtn" style="background:var(--s2);color:var(--t2);border-color:var(--bdr)">Cancelar</button>';
+  document.getElementById('sbg').classList.add('on');
+}
+function importarAssinaturas(){
+  var db=load();
+  var novos=ASSINATURAS.filter(function(a){return !_assinJaExiste(db,a);});
+  if(novos.length===0){toast('Nada a criar');return;}
+  var hm=_hoje.getFullYear()+'-'+('0'+(_hoje.getMonth()+1)).slice(-2);
+  var criados=0;
+  novos.forEach(function(a){
+    var rid=uid();
+    var base={
+      operacao:'Saida',valor:a.valor,descricao:a.desc,categoria:a.cat,
+      conta:a.conta,forma:'',obs:a.obs||'',
+      recId:rid,recTotal:'?'
+    };
+    for(var j=0;j<12;j++){
+      var mes=addMesStr(ASSIN_INICIO,j);
+      var e=Object.assign({},base,{
+        id:uid(),mes:mes,data:_dataNoMes(mes,ASSIN_DIA),
+        recIdx:j+1,status:mes>hm?'':'OK'
+      });
+      db.fluxo.push(e);criados++;
+    }
+  });
+  save(db);closeSH();
+  toast(criados+' lancamentos criados ('+novos.length+' assinaturas x 12 meses)');
+  _logActivity('assinaturas','Criou '+novos.length+' assinaturas recorrentes a partir de '+ASSIN_INICIO);
+  curMes=ASSIN_INICIO;updML();render('fluxo');
+}
+
 function projetarRecorrencias(silencioso,mesesAFrente){
   var db=load();
   var N=mesesAFrente||12;
@@ -4976,7 +5061,7 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
 })();
 
 </script>
-<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.140.580</div>
+<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.141.581</div>
 </body>
 </html>
  
