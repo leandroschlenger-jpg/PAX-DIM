@@ -1,5 +1,5 @@
 diff --git app.html app.html
-index 32edaa3..27c310c 100644
+index 32edaa3..73480ba 100644
 --- app.html
 +++ app.html
 @@ -33,3 +33,3 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -565,6 +565,11 @@ index 32edaa3..27c310c 100644
 -  if(ctx){
 +  if(ctx&&typeof Chart!=='undefined'){
      charts['cR']=new Chart(ctx,{
+@@ -3893,3 +4082,3 @@ function renderResumo(db){
+           x:{ticks:{font:{size:10}},grid:{display:false}},
+-          y:{ticks:{callback:function(v){return fmtK(v);}},grid:{color:'rgba(255,255,255,.05)'}}
++          y:{ticks:{callback:function(v){return isPJs()&&!comDados.length?(v===0?fmtK(0):null):fmtK(v);}},grid:{color:'rgba(255,255,255,.05)'}}
+         }
 @@ -4004,3 +4193,3 @@ function renderAtivos(db){
    dc('cA');
 -  if(tot>0)charts['cA']=new Chart(document.getElementById('cA'),{
