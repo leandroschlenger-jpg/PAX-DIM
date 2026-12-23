@@ -1,5 +1,5 @@
 diff --git app.html app.html
-index 32edaa3..02b4190 100644
+index 32edaa3..27c310c 100644
 --- app.html
 +++ app.html
 @@ -33,3 +33,3 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -7,7 +7,7 @@ index 32edaa3..02b4190 100644
 -.lockscreen{min-height:100dvh;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}body.locked #app{display:none!important}
 +.lockscreen{height:100vh;height:100dvh;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 20px}body.locked #app{display:none!important}
  body.locked .nav,body.locked #fab,body.locked .topbar,body.locked .p-tabs,body.locked .pg-paulo{display:none!important}
-@@ -48,3 +48,34 @@ body.locked .nav,body.locked #fab,body.locked .topbar,body.locked .p-tabs,body.l
+@@ -48,3 +48,30 @@ body.locked .nav,body.locked #fab,body.locked .topbar,body.locked .p-tabs,body.l
  /* PROFILE SELECT LOCKSCREEN */
 -.ls-pcards{display:flex;gap:12px;justify-content:center;width:100%;max-width:340px}
 +.lockscreen>div{flex-shrink:0}
@@ -22,12 +22,8 @@ index 32edaa3..02b4190 100644
 +#avatar-preview+.scout-signature{margin-top:-5px;font-size:11px;letter-spacing:.055em}
 +.ls-pjs .ls-gifbox,body.pjs-mode #avatar-preview{box-shadow:0 0 0 1px #3560a8,0 4px 24px rgba(25,103,245,.18)}
 +@media (max-height:520px){.lockscreen{padding-top:12px;padding-bottom:24px}.lockscreen .ls-gifbox{width:58px;height:58px}.lockscreen .npbtn{padding:10px}.lockscreen .lock-dots{margin-bottom:0}}
-+body.pjs-mode{--acc:#2469e3;--accl:#82c3ff;--bdr2:#263b60}
-+body.pjs-mode .brand:after{content:"PJs";font-size:12px;letter-spacing:0;margin-left:7px;color:#8dcaff}
-+body.pjs-mode #logBtn,body.pjs-mode .pf-only,body.pjs-mode #pg-proc,body.pjs-mode #pg-apto,body.pjs-mode #pg-carro{display:none!important}
-+body.pjs-mode .fhero{background:linear-gradient(140deg,#102f62,#0b1a33)}
-+body.pjs-mode .fab,body.pjs-mode .savebtn{background:linear-gradient(135deg,#2082ec,#1a4dc7)}
-+body.pjs-mode #ver{display:none}
++body.pjs-mode .brand:after{content:"PJs";font-size:11px;letter-spacing:0;margin-left:5px;color:#8dcaff}
++@media(max-width:360px){body.pjs-mode .brand:after{display:none}}
 +body.pjs-mode .pj-empty{padding:34px 4px 22px}
 +.pj-empty .etitle{color:var(--t2);font-size:15px}
 +.pj-empty button{padding:12px 18px;border-radius:14px;margin-top:8px;background:rgba(39,133,255,.13);border:1px solid #214572;color:var(--accl);font-weight:700;font-size:14px}
@@ -43,12 +39,12 @@ index 32edaa3..02b4190 100644
 +.scout-option[aria-pressed="true"] img{outline:2px solid #50aeff}
 +@media(max-width:350px){.scout-selector{gap:3px}.scout-option{font-size:10px}}
  .ls-pcard{flex:1;background:var(--s1);border:1.5px solid var(--bdr);border-radius:22px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:transform .18s,border-color .18s;-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}
-@@ -63,3 +94,3 @@ body.locked .nav,body.locked #fab,body.locked .topbar,body.locked .p-tabs,body.l
+@@ -63,3 +90,3 @@ body.locked .nav,body.locked #fab,body.locked .topbar,body.locked .p-tabs,body.l
  .apills{display:flex;gap:8px;padding:12px 16px 0}
 -.apill{flex:1;background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
 +.apill{flex:1;text-align:left;color:var(--t1);background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
  .apill.sel{border-color:var(--acc);background:rgba(123,110,246,.08)}
-@@ -268,16 +299,21 @@ inter-events:none}
+@@ -268,16 +295,21 @@ inter-events:none}
  
 -    <!-- 3 cards de perfil -->
 +    <!-- Perfis -->
@@ -77,36 +73,29 @@ index 32edaa3..02b4190 100644
 +        <small class="scout-signature" id="ls-scout">Scout Associados</small>
 +      </button>
      </div>
-@@ -346,3 +382,3 @@ inter-events:none}
+@@ -346,3 +378,3 @@ inter-events:none}
        <button class="mbtn" onclick="openMP()"><span id="mlabel">--</span> &#9660;</button>
 -      <div id="userAvatar" onclick="openAvatarMenu()" style="display:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;font-weight:800;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0" title="Trocar usuario"></div>
 +      <button type="button" aria-label="Abrir perfil" id="userAvatar" onclick="openAvatarMenu()" style="display:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;font-weight:800;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0" title="Trocar usuario"></button>
      </div>
-@@ -374,4 +410,4 @@ inter-events:none}
+@@ -374,4 +406,4 @@ inter-events:none}
        <button class="chip" onclick="setF('sai',this)">Saidas</button>
 -      <button class="chip" onclick="setF('pj',this)">PJ</button>
 -      <button class="chip" onclick="setF('vl',this)">Ifood</button>
 +      <button class="chip pf-only" onclick="setF('pj',this)">PJ</button>
 +      <button class="chip pf-only" onclick="setF('vl',this)">Ifood</button>
        <button class="chip" onclick="setF('pend',this)">Pendentes</button>
-@@ -443,5 +479,5 @@ inter-events:none}
-       <div class="ar" style="margin-top:8px">
--        <div class="ai" onclick="diagTP()"><div class="aico" style="background:rgba(167,139,250,.12)">&#128101;</div><div class="abody"><div class="atitle">Agrupar &quot;TP - &quot;</div><div class="asub">Consolida em Transferencia para Thays</div></div><div class="aarr">&#8250;</div></div>
-+        <div class="ai pf-only" onclick="diagTP()"><div class="aico" style="background:rgba(167,139,250,.12)">&#128101;</div><div class="abody"><div class="atitle">Agrupar &quot;TP - &quot;</div><div class="asub">Consolida em Transferencia para Thays</div></div><div class="aarr">&#8250;</div></div>
-         <div class="ai" onclick="projetarRecorrencias()"><div class="aico" style="background:rgba(45,212,170,.12)">&#8635;</div><div class="abody"><div class="atitle">Projetar recorrencias</div><div class="asub">Cria os meses futuros das repeticoes</div></div><div class="aarr">&#8250;</div></div>
--        <div class="ai" onclick="preverAssinaturas()"><div class="aico" style="background:rgba(123,110,246,.12)">&#128241;</div><div class="abody"><div class="atitle">Assinaturas e fixas</div><div class="asub">Criar as recorrentes de Dez/26</div></div><div class="aarr">&#8250;</div></div>
-+        <div class="ai pf-only" onclick="preverAssinaturas()"><div class="aico" style="background:rgba(123,110,246,.12)">&#128241;</div><div class="abody"><div class="atitle">Assinaturas e fixas</div><div class="asub">Criar as recorrentes de Dez/26</div></div><div class="aarr">&#8250;</div></div>
-         <div class="ai" onclick="limparDuplicatas()"><div class="aico" style="background:rgba(255,204,0,.1)">&#129529;</div><div class="abody"><div class="atitle">Limpar duplicatas</div><div class="asub">Remove lancamentos duplicados</div></div><div class="aarr">&#8250;</div></div>
-@@ -451,3 +487,3 @@ inter-events:none}
+@@ -451,3 +483,3 @@ inter-events:none}
        <input id="ifile" type="file" accept=".json" style="display:none" onchange="importData(event)">
 -      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.141.582</div>
-+      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.142.583</div>
++      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.142.584</div>
      </div>
-@@ -697,3 +733,10 @@ function loginAs(key){
+@@ -697,3 +729,11 @@ function loginAs(key){
  }
 -var curUser=null,pinEntered='';
 +var curUser=null,pinEntered='',profileSession=0;
 +var PJS_PROFILE={id:'pjs',fbPath:'pjs',nome:'PJs'};
++/*__PJ_VIEW__*/
 +function isPJs(){return !!curUser&&curUser.id==='pjs';}
 +function profilePinOK(id,pin){
 +  var owner=USERS[pin];
@@ -114,7 +103,7 @@ index 32edaa3..02b4190 100644
 +}
 +
  
-@@ -704,4 +747,42 @@ var LS_AV_CFG=[
+@@ -704,4 +744,42 @@ var LS_AV_CFG=[
    {id:'thays', el:'lsav-thays', ini:'T', bg:'#c084a8'},
 -  {id:'leandro',el:'lsav-leandro',ini:'L', bg:'#7b6ef6'}
 +  {id:'leandro',el:'lsav-leandro',ini:'L', bg:'#7b6ef6'},
@@ -158,22 +147,22 @@ index 32edaa3..02b4190 100644
 +  displayAvatar();lsInitAvatars();
 +}
  function lsInitAvatars(){
-@@ -710,3 +791,3 @@ function lsInitAvatars(){
+@@ -710,3 +788,3 @@ function lsInitAvatars(){
      if(!el)return;
 -    var stored=localStorage.getItem('pax_av_'+u.id);
 +    var stored=avatarSrc(u.id);
      if(stored){
-@@ -726,3 +807,3 @@ function lsSelectUser(userId){
+@@ -726,3 +804,3 @@ function lsSelectUser(userId){
    if(pinArea)pinArea.style.display='flex';
 -  var names={leandro:'Leandro',thays:'Thays',paulo:'Paulo'};
 +  var names={leandro:'Leandro',thays:'Thays',paulo:'Paulo',pjs:'PJs'};
    var el=document.getElementById('ls-pin-username');
-@@ -736,3 +817,3 @@ function lsCancelPin(){
+@@ -736,3 +814,3 @@ function lsCancelPin(){
    var pinArea=document.getElementById('ls-pin-area');
 -  if(cards)cards.style.display='flex';
 +  if(cards)cards.style.display='';
    if(pinArea)pinArea.style.display='none';
-@@ -746,7 +827,9 @@ function lsNumpad(n){
+@@ -746,7 +824,9 @@ function lsNumpad(n){
    if(lsPinEntered.length===4){
 +    var requested=lsSelectedUserId;
      setTimeout(function(){
@@ -185,12 +174,12 @@ index 32edaa3..02b4190 100644
 +      if(profilePinOK(lsSelectedUserId,lsPinEntered)){
 +        window._doLoginUser(lsSelectedUserId==='pjs'?PJS_PROFILE:u);
          lsPinEntered='';lsSelectedUserId=null;
-@@ -810,3 +893,3 @@ function displayAvatar(){
+@@ -810,3 +890,3 @@ function displayAvatar(){
    if(!curUser){av.style.display='none';return;}
 -  var stored=localStorage.getItem('pax_av_'+curUser.id);
 +  var stored=avatarSrc(curUser.id);
    av.style.cssText='width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--acc);font-size:14px;font-weight:800;color:#fff;flex-shrink:0;overflow:hidden;cursor:pointer';
-@@ -821,9 +904,10 @@ function openAvatarMenu(){
+@@ -821,9 +901,10 @@ function openAvatarMenu(){
    if(!curUser)return;
 -  document.getElementById('stitle').textContent='Perfil — '+curUser.nome;
 -  var stored=localStorage.getItem('pax_av_'+curUser.id);
@@ -205,15 +194,15 @@ index 32edaa3..02b4190 100644
 -    (stored?'<button onclick="removeAvatar()" style="padding:10px 24px;border-radius:20px;background:var(--s2);color:var(--t2);font-weight:700;font-size:14px;border:1px solid var(--bdr);width:100%">🗑 Remover foto</button>':'')+
 +    (localStorage.getItem('pax_av_'+curUser.id)?'<button onclick="removeAvatar()" style="padding:10px 24px;border-radius:20px;background:var(--s2);color:var(--t2);font-weight:700;font-size:14px;border:1px solid var(--bdr);width:100%">🗑 Remover foto</button>':'')+
      '<hr style="border:none;border-top:1px solid var(--bdr);width:100%;margin:4px 0">'+
-@@ -883,2 +967,3 @@ function confirmCrop(){
+@@ -883,2 +964,3 @@ function confirmCrop(){
      localStorage.setItem('pax_av_'+curUser.id,b64);
 +    if(isPJs())localStorage.setItem('pax_scout_pjs','photo');
      var cm=document.getElementById('cropModal');if(cm)cm.style.display='none';
-@@ -894,2 +979,3 @@ function removeAvatar(){
+@@ -894,2 +976,3 @@ function removeAvatar(){
    localStorage.removeItem('pax_av_'+curUser.id);
 +  if(isPJs()&&localStorage.getItem('pax_scout_pjs')==='photo')localStorage.removeItem('pax_scout_pjs');
    displayAvatar();lsInitAvatars();closeSH();toast('Foto removida');
-@@ -898,5 +984,13 @@ function trocarUsuario(){
+@@ -898,5 +981,14 @@ function trocarUsuario(){
    if(!confirm('Trocar de usuario?'))return;
 +  profileSession++;
 +  lsPinEntered='';pinEntered='';
@@ -226,16 +215,19 @@ index 32edaa3..02b4190 100644
 +  window._ofCandidatos=[];window._ofFaturas=[];window._ofNovos=[];
 +  document.getElementById('sbody').innerHTML='';
 +  document.getElementById('toast').classList.remove('on');
++  closeLog();_logCache=[];document.getElementById('log-list').replaceChildren();
 +  Object.keys(charts).forEach(dc);
    lsCancelPin();
-@@ -919,4 +1013,5 @@ function _fbWrite(db){
+@@ -918,5 +1010,7 @@ var KEY='pax_fin_guest',_db=null,_fbRef=null,_fbReady=false,_fbSynced=false,_sav
+ function _fbWrite(db){
++  if(!curUser||isPJs()!==(db._owner==='pjs'))return;
    if(!_fbRef)return;
 +  var source=_fbRef,storageKey=KEY;
    var payload=JSON.parse(JSON.stringify(db));// snapshot for retry
 -  _fbRef.set(payload).catch(function(err){
 +  source.set(payload).catch(function(err){
      var code=err&&err.code?err.code:(err&&err.message?err.message.slice(0,30):'?');
-@@ -924,6 +1019,8 @@ function _fbWrite(db){
+@@ -924,6 +1018,8 @@ function _fbWrite(db){
      setTimeout(function(){
 -      if(_fbRef)_fbRef.set(payload).catch(function(err2){
 +      if(source!==_fbRef||(_db&&_db._ts>payload._ts))return;
@@ -246,23 +238,24 @@ index 32edaa3..02b4190 100644
 -        try{localStorage.setItem(KEY+'_pendente',JSON.stringify(payload));}catch(e){}
 +        try{localStorage.setItem(storageKey+'_pendente',JSON.stringify(payload));}catch(e){}
          if(code2==='PERMISSION_DENIED'||code2.indexOf('PERMISSION')>=0){
-@@ -943,2 +1040,13 @@ function seedVazio(){
+@@ -943,2 +1039,14 @@ function seedVazio(){
  }
 +function normalizarPJs(db){
 +  var empty=seedVazio();
++  empty.carro={parcelas:[]};
 +  Object.keys(empty).forEach(function(k){
 +    if(Array.isArray(empty[k])){
 +      if(!Array.isArray(db[k]))db[k]=db[k]&&typeof db[k]==='object'?Object.values(db[k]):[];
 +    }else if(db[k]==null)db[k]=empty[k];
 +  });
 +  db._owner='pjs';
-+  if(!db.apto)db.apto={titulo:'Imovel',valores:[],mensal:[]};
++  pjSections(db);
 +  return db;
 +}
  function seedThays(){
 @@ -993,2 +1101,3 @@ function seedPaulo(){
  function seed(){
-+  if(isPJs())return normalizarPJs(seedVazio());
++  if(isPJs())return normalizarPJs({});
    if(curUser&&curUser.id==='thays')return seedThays();
 @@ -1186,4 +1295,12 @@ function load(){
      var r=localStorage.getItem(KEY);
@@ -279,37 +272,64 @@ index 32edaa3..02b4190 100644
 +    }
 +    if(curUser&&curUser.id==='leandro'){
        for(var k=0;k<OLD_KEYS.length;k++){
-@@ -1332,3 +1449,5 @@ function initFB(){
+@@ -1288,2 +1405,3 @@ function somaPassivos(db){
+ function registrarPatHist(db){
++  if(isPJs()&&!db.ativos.length&&!db.dividas.length&&!Object.keys(db.patHist||{}).length)return false;
+   var m=_hoje.getFullYear()+'-'+('0'+(_hoje.getMonth()+1)).slice(-2);
+@@ -1310,2 +1428,3 @@ function _normalizeFuturo(db){
+ function save(db){
++  if(!curUser||isPJs()!==(db._owner==='pjs'))return;
+   _savedThisSession=true;
+@@ -1332,3 +1451,5 @@ function initFB(){
      _fbRef=firebase.database(fbApp).ref('pax/u/'+(curUser?curUser.fbPath:'anon')+'/data');
 -    _fbRef.once('value').then(function(snap){
 +    var source=_fbRef;
 +    source.once('value').then(function(snap){
 +      if(source!==_fbRef)return;
        var fbData=snap.val();
-@@ -1337,2 +1456,3 @@ function initFB(){
+@@ -1337,2 +1458,3 @@ function initFB(){
        var fbOwner=fbData&&fbData._owner;
 +      if(uid==='pjs'&&fbData&&fbOwner==='pjs')normalizarPJs(fbData);
        // Normalize sparse arrays from Firebase
-@@ -1350,3 +1470,3 @@ function initFB(){
+@@ -1350,3 +1472,3 @@ function initFB(){
          var pend=localStorage.getItem(KEY+'_pendente');
 -        if(pend){var pendObj=JSON.parse(pend);if(pendObj&&pendObj._ts&&pendObj._ts>lcTsCap){_db=pendObj;lcTsCap=pendObj._ts;localStorage.removeItem(KEY+'_pendente');}}
 +        if(pend){var pendObj=JSON.parse(pend);if(pendObj&&(!isPJs()||pendObj._owner==='pjs')&&pendObj._ts&&pendObj._ts>lcTsCap){_db=pendObj;lcTsCap=pendObj._ts;localStorage.removeItem(KEY+'_pendente');}}
        }catch(e){}
-@@ -1375,3 +1495,3 @@ function initFB(){
+@@ -1364,2 +1486,4 @@ function initFB(){
+         if(!_fbSynced){_fbSynced=true;render(curPage);if(isLeandro)toast('Sincronizado ✓');}
++      } else if(isPJs()&&fbValid&&fbTsCap===lcTsCap){
++        _fbSynced=true;
+       } else if(lcTsCap>0){
+@@ -1375,3 +1499,3 @@ function initFB(){
          // Sem dados em lugar nenhum — envia seed local ao Firebase
 -        if(_db){_db._ts=now;_db._owner=uid;_fbWrite(_db);if(isLeandro)toast('Dados enviados ao Firebase ✓');}
 +        if(_db&&!isPJs()){_db._ts=now;_db._owner=uid;_fbWrite(_db);if(isLeandro)toast('Dados enviados ao Firebase ✓');}
          if(!_fbSynced){_fbSynced=true;}
-@@ -1380,2 +1500,3 @@ function initFB(){
+@@ -1380,2 +1504,3 @@ function initFB(){
      }).catch(function(e){
 +      if(source!==_fbRef)return;
        var code=e&&e.code?e.code:(e&&e.message?e.message.slice(0,40):'?');
-@@ -1504,3 +1625,3 @@ function _difPai(db,parentId){
+@@ -1504,3 +1629,3 @@ function _difPai(db,parentId){
  var TP_PREFIXO='TP - ', TP_NOME='Transferencia para Thays', TP_CAT='Transferencia TP';
 -function _ehTP(t){return t&&typeof t.descricao==='string'&&t.descricao.indexOf(TP_PREFIXO)===0;}
-+function _ehTP(t){return !isPJs()&&t&&typeof t.descricao==='string'&&t.descricao.indexOf(TP_PREFIXO)===0;}
++function _ehTP(t){return t&&(!isPJs()||t.operacao==='Saida')&&typeof t.descricao==='string'&&t.descricao.indexOf(TP_PREFIXO)===0;}
  function _paiTPdoMes(db,mes){
-@@ -1669,4 +1790,5 @@ function diagTP(){
+@@ -1581,2 +1706,8 @@ function agruparTP(silencioso){
+   });
++  if(isPJs()){
++    var groups=db.fluxo.filter(function(t){return _ehTP(t)||t.grupoTP;});
++    if(!groups.length){toast('Nenhuma despesa com esse prefixo');return 0;}
++    if(accountNames(groups).length>1){toast('Use uma só conta para agrupar despesas');return 0;}
++    if(!confirm('Consolidar as despesas com o prefixo PJ e repetir o grupo nos meses seguintes?'))return 0;
++  }
+   var listaAbertos=Object.keys(abertos).sort();
+@@ -1649,3 +1780,3 @@ function diagTP(){
+   };
+-  document.getElementById('stitle').textContent='Diagnostico "TP - "';
++  document.getElementById('stitle').textContent=isPJs()?'Agrupar despesas recorrentes':'Diagnostico "TP - "';
+   document.getElementById('sbody').innerHTML=
+@@ -1669,4 +1800,5 @@ function diagTP(){
  var PLUGGY_FN='/.netlify/functions/pluggy';
 -function _ofToken(){return String(localStorage.getItem('pax_of_token')||'').trim();}
 -function _ofItemIds(){return String(localStorage.getItem('pax_of_items')||'').trim();}
@@ -317,47 +337,47 @@ index 32edaa3..02b4190 100644
 +function _ofToken(){return String(localStorage.getItem(ofKey('token'))||'').trim();}
 +function _ofItemIds(){return String(localStorage.getItem(ofKey('items'))||'').trim();}
  function salvarOFItem(){
-@@ -1674,3 +1796,3 @@ function salvarOFItem(){
+@@ -1674,3 +1806,3 @@ function salvarOFItem(){
    if(!v){toast('Informe o Item ID');return;}
 -  localStorage.setItem('pax_of_items',v);
 +  localStorage.setItem(ofKey('items'),v);
    toast('Item ID salvo');
-@@ -1681,3 +1803,3 @@ function _ofCards(){
+@@ -1681,3 +1813,3 @@ function _ofCards(){
    var arr=[];
 -  try{arr=JSON.parse(localStorage.getItem('pax_of_cards')||'[]');}catch(e){arr=[];}
 +  try{arr=JSON.parse(localStorage.getItem(ofKey('cards'))||'[]');}catch(e){arr=[];}
    if(!Array.isArray(arr))arr=[];
-@@ -1685,4 +1807,4 @@ function _ofCards(){
+@@ -1685,4 +1817,4 @@ function _ofCards(){
      try{
 -      var antigo=JSON.parse(localStorage.getItem('pax_of_card')||'null');
 -      if(antigo&&antigo.accountId){arr=[antigo];localStorage.setItem('pax_of_cards',JSON.stringify(arr));}
 +      var antigo=JSON.parse(localStorage.getItem(ofKey('card'))||'null');
 +      if(antigo&&antigo.accountId){arr=[antigo];localStorage.setItem(ofKey('cards'),JSON.stringify(arr));}
      }catch(e){}
-@@ -1691,3 +1813,3 @@ function _ofCards(){
+@@ -1691,3 +1823,3 @@ function _ofCards(){
  }
 -function _ofSaveCards(arr){localStorage.setItem('pax_of_cards',JSON.stringify(arr||[]));}
 +function _ofSaveCards(arr){localStorage.setItem(ofKey('cards'),JSON.stringify(arr||[]));}
  function _ofCard(){var a=_ofCards();return a.length?a[0]:null;}
-@@ -1696,2 +1818,3 @@ var _ofCardAtivo=null;
+@@ -1696,2 +1828,3 @@ var _ofCardAtivo=null;
  function _ofCall(payload){
 +  var session=profileSession;
    payload.token=_ofToken();
-@@ -1703,2 +1826,3 @@ function _ofCall(payload){
+@@ -1703,2 +1836,3 @@ function _ofCall(payload){
      return r.json().then(function(j){
 +      if(session!==profileSession)throw new Error('Perfil alterado');
        if(!r.ok||j.erro)throw new Error(j.erro||('HTTP '+r.status));
-@@ -1751,3 +1875,3 @@ function salvarOFToken(){
+@@ -1751,3 +1885,3 @@ function salvarOFToken(){
    if(!v){toast('Informe o token');return;}
 -  localStorage.setItem('pax_of_token',v);
 +  localStorage.setItem(ofKey('token'),v);
    var inf=document.getElementById('ofTokInfo');
-@@ -1762,3 +1886,3 @@ function buscarCartoesOF(){
+@@ -1762,3 +1896,3 @@ function buscarCartoesOF(){
    if(!ids){toast('Informe o Item ID do Dashboard Pluggy');return;}
 -  localStorage.setItem('pax_of_items',ids);
 +  localStorage.setItem(ofKey('items'),ids);
    var box=document.getElementById('ofCards');
-@@ -2195,2 +2319,10 @@ function delFilho(fid){
+@@ -2195,2 +2329,10 @@ function delFilho(fid){
  
 +function accountNames(txs){
 +  var unique=[];
@@ -368,7 +388,7 @@ index 32edaa3..02b4190 100644
 +  return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 +}
  function renderFluxo(db){
-@@ -2233,3 +2365,7 @@ function renderFluxo(db){
+@@ -2233,3 +2375,7 @@ function renderFluxo(db){
      '</div>';
 -  var contas=['Ifood','PJ Itau Nu'];
 +  var contas=isPJs()?accountNames(all):['Ifood','PJ Itau Nu'];
@@ -377,7 +397,7 @@ index 32edaa3..02b4190 100644
 +    document.querySelector('.fbar .chip').classList.add('on');
 +  }
    document.getElementById('apills').innerHTML=contas.map(function(c){
-@@ -2238,11 +2374,20 @@ function renderFluxo(db){
+@@ -2238,11 +2384,20 @@ function renderFluxo(db){
      var b=ce-cs,col=b>=0?'var(--grn)':'var(--red)';
 -    var fk=c==='PJ Itau Nu'?'pj':'vl',sel=curF===fk;
 -    return '<div class="apill'+(sel?' sel':'')+'" onclick="setF(\''+fk+'\',this)">'+
@@ -403,7 +423,7 @@ index 32edaa3..02b4190 100644
 +  if(isPJs()&&curF.indexOf('acc:')===0)fil=all.filter(function(t){return t.conta===curF.slice(4);});
 +  else if(curF==='ent')fil=all.filter(function(t){return t.operacao==='Entrada';});
    else if(curF==='sai')fil=all.filter(function(t){return t.operacao==='Saida';});
-@@ -2252,2 +2397,9 @@ function renderFluxo(db){
+@@ -2252,2 +2407,9 @@ function renderFluxo(db){
    var list=document.getElementById('txlist');
 +  if(isPJs()&&all.length===0){
 +    list.innerHTML='<div class="empty pj-empty">'+
@@ -413,12 +433,12 @@ index 32edaa3..02b4190 100644
 +    return;
 +  }
    if(fil.length===0){
-@@ -2256,3 +2408,3 @@ function renderFluxo(db){
+@@ -2256,3 +2418,3 @@ function renderFluxo(db){
    }
 -  var bd={};
 +  var bd=Object.create(null);
    fil.slice().sort(function(a,b){
-@@ -2269,6 +2421,6 @@ function renderFluxo(db){
+@@ -2269,6 +2431,6 @@ function renderFluxo(db){
      hdr.className='txdh';hdr.style.marginTop='14px';
 -    hdr.innerHTML='<span style="font-size:13px;font-weight:800;color:var(--t1)">'+conta+'</span><span style="color:'+(dn>=0?'var(--grn)':'var(--red)')+'">'+(dn>=0?'+':'')+fmt(dn)+'</span>';
 +    hdr.innerHTML='<span style="font-size:13px;font-weight:800;color:var(--t1)">'+accountText(conta)+'</span><span style="color:'+(dn>=0?'var(--grn)':'var(--red)')+'">'+(dn>=0?'+':'')+fmt(dn)+'</span>';
@@ -427,12 +447,17 @@ index 32edaa3..02b4190 100644
 -      var isE=t.operacao==='Entrada',isPJ=t.conta==='PJ Itau Nu';
 +      var isE=t.operacao==='Entrada',isPJ=isPJs()||t.conta==='PJ Itau Nu';
        var rec=t.recId?(' <span style="font-size:10px;color:var(--t3)">&#8635;'+t.recIdx+'/'+t.recTotal+'</span>'):'';
-@@ -2370,3 +2522,3 @@ function fecharMes(){
+@@ -2370,3 +2532,3 @@ function fecharMes(){
      if(!pin)return;
 -    var pinValido=Object.keys(USERS).some(function(k){return USERS[k].id===curUser.id&&k===pin;});
 +    var pinValido=profilePinOK(curUser.id,pin);
      if(!pinValido){toast('Senha incorreta');return;}
-@@ -2419,6 +2571,11 @@ function openTxSheet(ex){
+@@ -2413,2 +2575,4 @@ function openAdd(){
+   if(curPage==='apto'){editAptoLinha('valores',null);return;}
++  if(isPJs()&&curPage==='carro'){openCarroParcela(null);return;}
++  if(isPJs()&&curPage==='proc'){openGenSheet('proc',null);return;}
+   if(['dividas','emg'].indexOf(curPage)>=0){openGenSheet(curPage,null);return;}
+@@ -2419,6 +2583,11 @@ function openTxSheet(ex){
    var op=ex?ex.operacao:'Saida';
 -  var db=load(),cs={};db.fluxo.forEach(function(t){cs[t.conta]=1;});
 -  var cl=['Ifood','PJ Itau Nu'];Object.keys(cs).forEach(function(c){if(cl.indexOf(c)<0)cl.push(c);});
@@ -447,7 +472,7 @@ index 32edaa3..02b4190 100644
 +    if(ex&&ex.categoria&&cats.indexOf(ex.categoria)<0)cats.push(ex.categoria);
 +  }
    document.getElementById('stitle').textContent=editId?'Editar':'Nova Transacao';
-@@ -2451,5 +2608,5 @@ function openTxSheet(ex){
+@@ -2451,5 +2620,5 @@ function openTxSheet(ex){
      '<div class="field"><label>Conta</label><div class="cgrid" id="cgrid">'+
 -      cl.map(function(c){return'<button class="copt'+(c===cc?' on':'')+'" onclick="selConta(this,\''+c+'\')">'+c+'</button>';}).join('')+
 +      cl.map(function(c){return'<button class="copt'+(c===cc?' on':'')+'" onclick="selConta(this,this.textContent)">'+accountText(c)+'</button>';}).join('')+
@@ -455,36 +480,77 @@ index 32edaa3..02b4190 100644
 -    '</div><input type="hidden" id="fconta" value="'+cc+'"></div>'+
 +    '</div><input type="hidden" id="fconta" value="'+accountText(cc)+'"></div>'+
      '<div class="field"><label>Data</label><input id="fdata" type="date" value="'+(ex?ex.data:curMes+'-06')+'"></div>'+
-@@ -2721,3 +2878,3 @@ function saveTx(){
+@@ -2580,2 +2749,3 @@ function _assinJaExiste(db,a){
+ function preverAssinaturas(){
++  if(isPJs())return pjSubscriptions();
+   var db=load();
+@@ -2613,2 +2783,3 @@ function preverAssinaturas(){
+ function importarAssinaturas(){
++  if(isPJs())return pjSubscriptions();
+   var db=load();
+@@ -2721,3 +2892,3 @@ function saveTx(){
      categoria:(document.getElementById('fcat')?document.getElementById('fcat').value:'Outros'),
 -    conta:fcontaEl.value||'PJ Itau Nu',
 +    conta:fcontaEl.value||(isPJs()?'Conta PJ':'PJ Itau Nu'),
      status:fstatusEl.value,
-@@ -2826,3 +2983,3 @@ function openGenSheet(col,id){
+@@ -2797,3 +2968,3 @@ function saveTx(){
+   // Se criou um "TP - " novo num mes aberto, ja consolida no grupo
+-  if(!editId&&_ehTP(base)&&!isMesFechado(base.mes)){
++  if(!isPJs()&&!editId&&_ehTP(base)&&!isMesFechado(base.mes)){
+     save(db);
+@@ -2820,3 +2991,8 @@ var gDef={
+ };
+-var gMap={ativos:'ativos',dividas:'dividas',emg:'emergencia'};
++var gMap={ativos:'ativos',dividas:'dividas',emg:'emergencia',proc:'processos'};
++gDef.proc={t:'Processo',f:[
++  {k:'nome',l:'Título',tp:'text'},{k:'numero',l:'Número do processo',tp:'text'},
++  {k:'parte',l:'Parte contrária',tp:'text'},
++  {k:'status',l:'Status',tp:'sel',o:['Ativo','Suspenso','Encerrado']},
++  {k:'obs',l:'Observações',tp:'text'}]};
+ function openGenSheet(col,id){
+@@ -2826,3 +3002,3 @@ function openGenSheet(col,id){
    // Novo ativo ja nasce na classe do bloco que o usuario tocou
 -  if(col==='ativos'&&!data)data={classe:_ativoClassePad,tipo:_ativoClassePad==='Saldo'?'Caixa':'Outro',dono:'LF'};
-+  if(col==='ativos'&&!data)data={classe:_ativoClassePad,tipo:_ativoClassePad==='Saldo'?'Caixa':'Outro',dono:isPJs()?'Scout':'LF'};
++  if(col==='ativos'&&!data)data={classe:_ativoClassePad,tipo:_ativoClassePad==='Saldo'?'Caixa':'Outro',dono:isPJs()?'':'LF'};
    document.getElementById('stitle').textContent=(id?'Editar ':'Adicionar ')+def.t;
-@@ -2830,2 +2987,3 @@ function openGenSheet(col,id){
+@@ -2830,2 +3006,4 @@ function openGenSheet(col,id){
      var v=data?data[f.k]:'';
-+    if(f.k==='dono'&&isPJs())return '<div class="field"><label>Empresa</label><input id="gf_dono" type="text" value="'+accountText(v||'Scout')+'"></div>';
++    if(isPJs()&&f.tp==='text'&&f.k!=='dono')v=accountText(v||'');
++    if(f.k==='dono'&&isPJs())return '<div class="field"><label>Empresa</label><input id="gf_dono" type="text" value="'+accountText(v||'')+'"></div>';
      if(f.tp==='sel')return'<div class="field"><label>'+f.l+'</label><select id="gf_'+f.k+'">'+f.o.map(function(o){return'<option'+(o===v?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>';
-@@ -2929,5 +3087,6 @@ function openLembSheet(ex){
-     '</select></div>'+
-+    (isPJs()?'<input id="lpr" type="hidden" value="">':
+@@ -2841,2 +3019,3 @@ function saveGen(col){
+   gDef[col].f.forEach(function(f){var el=document.getElementById('gf_'+f.k);if(el)item[f.k]=f.tp==='num'?parseMoney(el.value):el.value;});
++  if(col==='proc'&&!item.nome.trim()&&!item.numero.trim()){toast('Informe um título ou o número');return;}
+   if(editId){var i=db[dbk].findIndex(function(x){return x.id===editId;});if(i>=0)db[dbk][i]=item;}
+@@ -2930,3 +3109,5 @@ function openLembSheet(ex){
      '<div class="field"><label>Processo relacionado</label><select id="lpr">'+
-       processos.map(function(p){return'<option'+(ex&&ex.processo===p?' selected':'')+'>'+p+'</option>';}).join('')+
--    '</select></div>'+
-+    '</select></div>')+
-     '<div class="field"><label>Ultimo status / Observacao</label>'+
-@@ -2960,4 +3119,6 @@ function saveLemb(){
+-      processos.map(function(p){return'<option'+(ex&&ex.processo===p?' selected':'')+'>'+p+'</option>';}).join('')+
++      (isPJs()?[''].concat(load().processos.map(pjCaseTitle)):processos).map(function(p){
++        return '<option'+(ex&&ex.processo===p?' selected':'')+'>'+accountText(p)+'</option>';
++      }).join('')+
+     '</select></div>'+
+@@ -2960,4 +3141,6 @@ function saveLemb(){
  
 +if(typeof Chart!=='undefined'){
  Chart.defaults.color='#606880';Chart.defaults.borderColor='#252840';
  Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';Chart.defaults.font.size=11;
 +}
  function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
-@@ -3852,6 +4013,6 @@ function renderResumo(db){
+@@ -3826,3 +4009,4 @@ function render(id){
+   else if(id==='apto')renderApto(db);
+-  else if(id==='carro'){if(curUser&&curUser.id!=='leandro')renderCarroThays();else renderCarro();}
++  else if(id==='proc'&&isPJs())pjCases(db);
++  else if(id==='carro'){if(curUser&&curUser.id!=='leandro'&&!isPJs())renderCarroThays();else renderCarro();}
+ }
+@@ -3837,2 +4021,7 @@ function renderResumo(db){
+   if(registrarPatHist(db)&&_fbSynced)save(db);
++  if(isPJs()){
++    // The summary's legacy indicators consume the same data as the asset editor.
++    db=Object.assign({},db,{patrimonio:db.ativos.filter(function(a){return a.classe==='Bem';}),
++      investimentos:[],distrib:db.ativos.filter(function(a){return a.classe==='Investimento'||a.classe==='Saldo';})});
++  }
+   var mAtual=_hoje.getFullYear()+'-'+('0'+(_hoje.getMonth()+1)).slice(-2);
+@@ -3852,6 +4041,6 @@ function renderResumo(db){
  
 -  // Only current year months from June onwards
 +  // PJs: ano selecionado completo. Perfis pessoais: calendario anterior.
@@ -494,27 +560,67 @@ index 32edaa3..02b4190 100644
 +  var anoAtual=isPJs()?Number(curMes.slice(0,4)):hoje.getFullYear();
 +  var inicioFluxo=anoAtual+(isPJs()?'-01':'-06');
    var ms={};db.fluxo.forEach(function(t){ms[t.mes]=1;});
-@@ -3874,3 +4035,3 @@ function renderResumo(db){
+@@ -3874,3 +4063,3 @@ function renderResumo(db){
    var ctx=document.getElementById('cR');
 -  if(ctx){
 +  if(ctx&&typeof Chart!=='undefined'){
      charts['cR']=new Chart(ctx,{
-@@ -4004,3 +4165,3 @@ function renderAtivos(db){
+@@ -4004,3 +4193,3 @@ function renderAtivos(db){
    dc('cA');
 -  if(tot>0)charts['cA']=new Chart(document.getElementById('cA'),{
 +  if(tot>0&&typeof Chart!=='undefined')charts['cA']=new Chart(document.getElementById('cA'),{
      type:'doughnut',
-@@ -4050,3 +4211,3 @@ function renderDividas(db){
+@@ -4050,3 +4239,3 @@ function renderDividas(db){
    dc('cD');var top=at.slice().sort(function(a,b){return b.valor-a.valor;}).slice(0,6);
 -  if(top.length)charts['cD']=new Chart(document.getElementById('cD'),{type:'bar',data:{labels:top.map(function(d){return d.nome.split(' ').slice(0,2).join(' ');}),datasets:[{data:top.map(function(d){return d.valor;}),backgroundColor:'rgba(255,95,87,.7)',borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return fmtK(v);}}}}}});
 +  if(top.length&&typeof Chart!=='undefined')charts['cD']=new Chart(document.getElementById('cD'),{type:'bar',data:{labels:top.map(function(d){return d.nome.split(' ').slice(0,2).join(' ');}),datasets:[{data:top.map(function(d){return d.valor;}),backgroundColor:'rgba(255,95,87,.7)',borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return fmtK(v);}}}}}});
    document.getElementById('listD').innerHTML=db.dividas.map(function(r){
-@@ -4077,3 +4238,3 @@ function renderMais(db){
-   var menuCarro=document.getElementById('menuCarro');
--  if(menuCarro)menuCarro.style.display=isPaulo?'none':'flex';
-+  if(menuCarro)menuCarro.style.display=(isPaulo||isPJs())?'none':'flex';
-   var menuCas=document.getElementById('menuCas');
-@@ -4604,11 +4765,21 @@ function exportData(){
+@@ -4071,3 +4260,3 @@ function renderMais(db){
+   var carroSub=document.getElementById('menuCarroSub');
+-  var hideExtra=curUser&&curUser.id!=='leandro';
++  var hideExtra=curUser&&curUser.id!=='leandro'&&!isPJs();
+   var isPaulo=curUser&&curUser.id==='paulo';
+@@ -4080,2 +4269,3 @@ function renderMais(db){
+   if(menuCas)menuCas.style.display=isPaulo?'none':'flex';
++  if(isPJs())pjMenu(db);
+ }
+@@ -4376,2 +4566,4 @@ function renderCarro(){
+   var db=load();
++  if(isPJs())return pjCar(db);
++  document.getElementById('dc-fipe').style.display='';
+   // Ensure carro data exists with payment history
+@@ -4452,2 +4644,3 @@ function editarSaldoCarro(){
+     '<div class="field"><label>Obs.</label><input id="csobs" type="text" placeholder="Ex: Consultado no site do banco" value=""></div>';
++  if(isPJs())pjCarInputs(c);
+   var sav=document.createElement('button');sav.className='savebtn';sav.textContent='Salvar saldo';
+@@ -4455,2 +4648,6 @@ function editarSaldoCarro(){
+     var db=load();if(!db.carro)db.carro={};
++    if(isPJs()){
++      db.carro.modelo=document.getElementById('pjVehicle').value.trim();
++      db.carro.totalParcelas=Math.max(0,parseInt(document.getElementById('pjCount').value,10)||0);
++    }
+     var rawS=document.getElementById('csaldo').value.replace(/\./g,'').replace(',','.');db.carro.saldoDevedor=parseFloat(rawS)||0;
+@@ -4474,2 +4671,7 @@ function openCarroParcela(pid){
+   var sav=document.createElement('button');sav.className='savebtn';sav.textContent='Salvar';
++  if(isPJs()){
++    var val=document.getElementById('cpval');
++    if(!p){val.value='';val.defaultValue='';}
++    document.getElementById('cpobs').value=p&&p.obs||'';
++  }
+   sav.onclick=function(){saveCarroParcela(pid);};
+@@ -4485,2 +4687,3 @@ function saveCarroParcela(pid){
+   var db=load();if(!db.carro)db.carro={parcelas:[]};if(!db.carro.parcelas)db.carro.parcelas=[];
++  if(isPJs()&&!(parseMoney(document.getElementById('cpval').value)>0)){toast('Informe o valor');return;}
+   var item={id:pid||uid(),
+@@ -4508,2 +4711,7 @@ function editarFIPE(){
+     '<div class="field"><label>Data de consulta</label><input id="cfdata" type="date" value="'+new Date().toISOString().split('T')[0]+'"></div>';
++  if(isPJs()){
++    document.getElementById('sbody').firstElementChild.textContent='Informe o valor de referência do veículo na tabela FIPE.';
++    document.getElementById('cfipe').placeholder='0,00';
++    if(c.valorFipeData)document.getElementById('cfdata').value=c.valorFipeData;
++  }
+   var sav=document.createElement('button');sav.className='savebtn';sav.textContent='Salvar valor FIPE';
+@@ -4604,11 +4812,21 @@ function exportData(){
    a.href=URL.createObjectURL(new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}));
 -  a.download='pax_'+new Date().toISOString().split('T')[0]+'.json';a.click();toast('Backup exportado');
 +  a.download=(isPJs()?'pax_pjs_':'pax_')+new Date().toISOString().split('T')[0]+'.json';a.click();toast('Backup exportado');
@@ -540,44 +646,74 @@ index 32edaa3..02b4190 100644
 -function resetData(){localStorage.removeItem(KEY);_db=null;load();render('fluxo');renderLemb(load());toast('Dados de exemplo carregados');}
 +function resetData(){if(isPJs())return;localStorage.removeItem(KEY);_db=null;load();render('fluxo');renderLemb(load());toast('Dados de exemplo carregados');}
  // ===================== PAULO QUIZ =====================
-@@ -4883,3 +5054,3 @@ function _initLogRef(){
+@@ -4883,3 +5101,4 @@ function _initLogRef(){
  function _logActivity(action,detail){
 -  if(!curUser||curUser.id==='leandro')return; // só Paulo e Thays
++  if(isPJs())return pjActivity(action);
 +  if(!curUser||(curUser.id!=='paulo'&&curUser.id!=='thays'))return;
    _initLogRef();if(!_logRef)return;
-@@ -4950,3 +5121,9 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
+@@ -4894,2 +5113,4 @@ var _logCache=[];
+ function openLog(){
++  if(isPJs())return pjOpenLog();
++  var session=profileSession;
+   document.getElementById('log-overlay').style.display='block';
+@@ -4899,2 +5120,3 @@ function openLog(){
+   _logRef.orderByChild('ts').limitToLast(200).once('value').then(function(snap){
++    if(session!==profileSession)return;
+     var raw=snap.val()||{};
+@@ -4902,3 +5124,3 @@ function openLog(){
+     renderLog();
+-  }).catch(function(){document.getElementById('log-list').innerHTML='<div style="color:var(--t3);padding:20px">Erro ao carregar log</div>';});
++  }).catch(function(){if(session!==profileSession)return;document.getElementById('log-list').innerHTML='<div style="color:var(--t3);padding:20px">Erro ao carregar log</div>';});
+ }
+@@ -4909,6 +5131,6 @@ function renderLog(){
+   var entries=sel==='all'?_logCache:_logCache.filter(function(e){return e.u===sel;});
+-  var actionLabels={login:'🔑 Login',nav:'📍 Navegou',quiz:'🧠 Quiz',quiz_mes:'📅 Fim do mês quiz',
++  var actionLabels={projecao:'Projeção',grupo_tp:'Agrupamento',filho:'Item da fatura',import_of:'Importação',login:'🔑 Login',nav:'📍 Navegou',quiz:'🧠 Quiz',quiz_mes:'📅 Fim do mês quiz',
+     missao:'🎯 Missão',lancamento:'💳 Lançamento',del_tx:'🗑 Removeu',sonho:'⭐ Sonho',
+     'del_lancamento':'🗑 Removeu lançamento'};
+-  var userColors={paulo:'#7c3aed',thays:'#db2777'};
++  var userColors={pjs:'#2469e3',paulo:'#7c3aed',thays:'#db2777'};
+   if(!entries.length){
+@@ -4916,3 +5138,3 @@ function renderLog(){
+   }
+-  var userNames={paulo:'Paulo',thays:'Thays'};
++  var userNames={pjs:'PJs',paulo:'Paulo',thays:'Thays'};
+   var html=entries.map(function(e){
+@@ -4950,3 +5172,10 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
      if(!u)return;
 +    var session=++profileSession;
      curUser=u;
++    prepareProfileView();
 +    document.body.classList.toggle('pjs-mode',isPJs());
 +    document.querySelectorAll('.pg-paulo').forEach(function(p){p.style.display='none';p.classList.remove('on');});
 +    document.querySelectorAll('.page').forEach(function(p){p.style.display='';});
 +    curF='all';editId=null;_evAtual=null;
 +    document.querySelectorAll('.fbar .chip').forEach(function(c,i){c.classList.toggle('on',i===0);});
      KEY='pax_fin_'+u.fbPath;
-@@ -4968,4 +5145,4 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
+@@ -4968,4 +5197,4 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
      if(u.id==='paulo'){goP('home');}
 -    else{render('fluxo');renderLemb(load());}
 -    setTimeout(function(){_logActivity('login','Entrou no app');},1200);
-+    else{go(isPJs()?'fluxo':'resumo');renderLemb(load());}
++    else{go('resumo');renderLemb(load());}
 +    setTimeout(function(){if(session===profileSession)_logActivity('login','Entrou no app');},1200);
      // Depois do sync, estende as repeticoes indeterminadas para os meses futuros
-@@ -4974,3 +5151,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
+@@ -4974,3 +5203,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
          try{
 -          if(!_fbSynced)return;
 +          if(session!==profileSession||!_fbSynced)return;
            var n=projetarRecorrencias(true);
-@@ -5011,3 +5188,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
+@@ -5011,3 +5240,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
        if(v.length===4){
 -        if(curUser&&USERS[v]&&USERS[v].id===curUser.id){
 +        if(curUser&&profilePinOK(curUser.id,v)){
            closePinModal();valHidden=false;
-@@ -5032,3 +5209,2 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
+@@ -5032,3 +5261,2 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
    try{
 -    load();
      var _m=new Date();
-@@ -5073,3 +5249,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
+@@ -5073,3 +5301,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
  </script>
 -<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.141.582</div>
-+<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.142.583</div>
++<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.142.584</div>
  </body>

@@ -13,6 +13,9 @@ fs.copyFileSync('app.html', out);
 execFileSync('git', ['apply', '-p0', '--directory=dist', 'pjs/profile.patch'], {stdio:'inherit'});
 
 let page = fs.readFileSync(out, 'utf8');
+const marker = '/*__PJ_VIEW__*/';
+assert.equal(page.split(marker).length, 2);
+page = page.replace(marker, () => fs.readFileSync('pjs/company.js', 'utf8'));
 const icons = ['orbital','circuito','prisma','radar','hexa'];
 for (const name of icons) {
   const path = 'pjs/' + name + '.webp';
@@ -20,7 +23,8 @@ for (const name of icons) {
   page = page.replace(path, 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64'));
 }
 assert.ok(page.includes('id="lsav-pjs"'));
-assert.equal(page.split('v1.142.583').length,3);
+assert.equal(page.split('v1.142.584').length,3);
+assert.ok(page.includes('function prepareProfileView()'));
 fs.writeFileSync(out, page);
 fs.copyFileSync(out,'dist/index.html');
 console.log('PAX DIM: duas paginas geradas com cinco icones da Scout.');
