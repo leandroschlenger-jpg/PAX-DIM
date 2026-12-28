@@ -8,7 +8,7 @@ const $=id=>document.getElementById('paxag-'+id);
 const enc=new TextEncoder(), dec=new TextDecoder();
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
-let panel,ref,key,events=[],actor='',ready=false,generation=0,view='month',selected='',filter='all',editId=null,connectedRef,connected=false,revision=0,writing=false;
+let panel,ref,key,events=[],actor='',ready=false,generation=0,view='month',selected='',filter='all',editId=null,connectedRef,connected=false,revision=0,writing=false,linkRef=null,links={};
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
 const dateObj=s=>new Date(s+'T12:00:00');
 function format(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
@@ -16,7 +16,7 @@ function addDays(s,n){const d=dateObj(s);d.setDate(d.getDate()+n);return format(
 const label=(s,opts)=>dateObj(s).toLocaleDateString('pt-BR',opts);
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
 function status(t){$('status').textContent=t;}
-function detach(){generation++;if(ref)ref.off();if(connectedRef)connectedRef.off();ref=null;connectedRef=null;key=null;events=[];ready=false;connected=false;writing=false;actor='';}
+function detach(){generation++;if(linkRef)linkRef.off();linkRef=null;links={};if(window.PaxAgendaExtras)PaxAgendaExtras.reset();if(ref)ref.off();if(connectedRef)connectedRef.off();ref=null;connectedRef=null;key=null;events=[];ready=false;connected=false;writing=false;actor='';}
 function close(){detach();if(panel){panel.remove();panel=null;}document.body.classList.remove('paxag-open');}
 function open(){
 if(panel)return;
@@ -36,9 +36,11 @@ panel=el('section',undefined,'paxag');panel.setAttribute('aria-label','PAX Agend
  <div class="paxag-nav"><button id="paxag-prev" aria-label="Anterior">‹</button><strong id="paxag-period"></strong><button id="paxag-next" aria-label="Próximo">›</button><button id="paxag-today">Hoje</button></div><div id="paxag-grid" class="paxag-grid"></div></div>
  <section class="paxag-card"><div class="paxag-listhead"><h2 id="paxag-listtitle"></h2><span id="paxag-count"></span></div><div id="paxag-list"></div></section>
  <section class="paxag-card"><h2>Disponibilidade do dia</h2><p>Horário de referência: 08h às 18h, Brasília. Intervalos sem compromissos no calendário selecionado.</p><div id="paxag-free"></div></section>
- <section class="paxag-card"><h2>Agendamento externo</h2><p>Planejado para uma segunda etapa. A página externa será separada da agenda familiar, com autorização e horários publicados somente pelos adultos e empresas.</p></section>
+ <section class="paxag-card" id="paxag-google" hidden><h2>Google Agenda</h2><p>Conecte somente sua conta Google. Consultamos os horários livres e ocupados, sem importar títulos ou detalhes familiares.</p><label>ID de cliente OAuth (configuração inicial)<input id="paxag-gclient" type="text" placeholder="…apps.googleusercontent.com" autocomplete="off"></label><button type="button" class="paxag-primary" id="paxag-gconnect">Conectar Google Agenda</button><div class="paxag-times"><button type="button" class="paxag-secondary" id="paxag-grefresh">Consultar dia</button><button type="button" class="paxag-secondary" id="paxag-gdisconnect">Desconectar</button></div><p id="paxag-gstatus" role="status">Aguardando configuração do Google.</p></section>
+ <section class="paxag-card" id="paxag-booking" hidden><h2>Meus links de agendamento</h2><p>Leandro e Thays podem cadastrar seus próprios links de reservas do Google Agenda. Os links não publicam a agenda PAX; compartilhe apenas o link da sua página de reservas.</p><label>Seu link Google Agenda<input id="paxag-bookurl" type="url" placeholder="https://calendar.app.google/…" autocomplete="off"></label><button type="button" class="paxag-primary" id="paxag-booksave">Salvar meu link</button><div id="paxag-booklinks"></div><p id="paxag-bookstatus" role="status"></p><p>Crie a página de reservas no Google Agenda em um computador, escolha a duração padrão de 45 minutos e defina sua própria disponibilidade e copie o link. <a href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Abrir Google Agenda</a></p><p>Compromissos exclusivos do PAX não bloqueiam o Google automaticamente. Exporte os compromissos relevantes para sua agenda Google antes de divulgar horários.</p></section>
+ <section class="paxag-card"><h2>Lembretes</h2><p>Notificação genérica 15 minutos antes de um compromisso, enquanto a agenda estiver aberta. Não inclui detalhes na tela bloqueada.</p><button type="button" class="paxag-secondary" id="paxag-reminder">Ativar notificações</button><p id="paxag-rstatus" role="status"></p></section>
  <button type="button" id="paxag-exit" class="paxag-secondary">Sair da agenda</button></section>
- <dialog id="paxag-dialog"><form id="paxag-form"><h2 id="paxag-formtitle">Novo compromisso</h2><label>Título<input id="paxag-title" maxlength="120" required></label><label>Calendário<select id="paxag-category"></select></label><label>Data<input id="paxag-date" type="date" required></label><div class="paxag-times"><label>Início<input id="paxag-start" type="time" required></label><label>Fim<input id="paxag-end" type="time" required></label></div><label>Local ou observação<textarea id="paxag-notes" rows="3" maxlength="400"></textarea></label><p id="paxag-formerror" role="alert" class="paxag-error"></p><button class="paxag-primary" type="submit" id="paxag-save">Salvar</button><button class="paxag-secondary" type="button" id="paxag-delete" hidden>Excluir compromisso</button><button class="paxag-secondary" type="button" id="paxag-cancel">Cancelar</button></form></dialog>
+ <dialog id="paxag-dialog"><form id="paxag-form"><h2 id="paxag-formtitle">Novo compromisso</h2><label>Título<input id="paxag-title" maxlength="120" required></label><label>Calendário<select id="paxag-category"></select></label><label>Data<input id="paxag-date" type="date" required></label><div class="paxag-times"><label>Início<input id="paxag-start" type="time" required></label><label>Fim<input id="paxag-end" type="time" required></label></div><label>Local ou observação<textarea id="paxag-notes" rows="3" maxlength="400"></textarea></label><p id="paxag-formerror" role="alert" class="paxag-error"></p><button class="paxag-primary" type="submit" id="paxag-save">Salvar</button><button class="paxag-secondary" type="button" id="paxag-delete" hidden>Excluir compromisso</button><button class="paxag-secondary" type="button" id="paxag-export" hidden>Exportar para calendário (.ics)</button><button class="paxag-secondary" type="button" id="paxag-cancel">Cancelar</button></form></dialog>
  </main>`;
  document.body.append(panel);document.body.classList.add('paxag-open');
  $('close').onclick=close;$('exit').onclick=close;
@@ -68,12 +70,13 @@ async function unlock(){
   key=k;const app=firebase.apps.length?firebase.apps[0]:firebase.initializeApp({projectId:'pax-financeiro',databaseURL:'https://pax-financeiro-default-rtdb.firebaseio.com'});
   const db=firebase.database(app);
   ref=db.ref('pax/agenda_v1/'+address+'/events');
+  linkRef=db.ref('pax/agenda_v1/'+address+'/booking');
   connectedRef=db.ref('.info/connected');connectedRef.on('value',s=>{if(my!==generation)return;connected=s.val()===true;if(ready)status(connected?'Sincronizado':'Sem conexão');});
   ref.on('value',async snap=>{
    const rev=++revision;try{
     const rows=Object.entries(snap.val()||{});const result=await Promise.all(rows.map(async ([id,record])=>{try{const x=await decrypt(id,record,k);return valid(x)?Object.assign(x,{id}):null;}catch(e){return null;}}));
     if(my!==generation||rev!==revision)return;
-    events=result.filter(Boolean);ready=true;$('access').hidden=true;$('calendar').hidden=false;$('code').value='';$('generated').textContent='';$('secret').hidden=true;$('who').textContent=people[actor]+' · Horário de Brasília';status(connected?'Sincronizado':'Sem conexão');render();
+    events=result.filter(Boolean);const first=!ready;ready=true;$('access').hidden=true;$('calendar').hidden=false;$('code').value='';$('generated').textContent='';$('secret').hidden=true;$('who').textContent=people[actor]+' · Horário de Brasília';status(connected?'Sincronizado':'Sem conexão');if(first){PaxAgendaExtras.setup(actor,render,()=>events,()=>selected);if(actor!=='paulo')setupLinks(k,my);}render();
     if(result.some(x=>!x))status('Alguns registros não puderam ser lidos');
    }catch(e){if(my===generation)status('Erro ao ler agenda');}
   },()=>{if(my!==generation)return;detach();status('Acesso indisponível');$('error').textContent='O Firebase não autorizou a agenda. Nenhum dado foi gravado. Não altere as regras de segurança por conta própria.';$('access').hidden=false;$('calendar').hidden=true;$('unlock').disabled=false;$('confirm').disabled=false;});
@@ -100,12 +103,14 @@ function render(){
  if(!items.length)list.append(el('p','Nenhum compromisso neste dia.','paxag-empty'));
  items.forEach(x=>{const b=el('button',undefined,'paxag-event');b.type='button';const time=el('span',x.start+' – '+x.end,'paxag-time');const body=el('span',undefined,'paxag-eventbody');body.append(el('strong',x.title),el('small',calendars[x.category]+' · '+people[x.author]));if(x.notes)body.append(el('small',x.notes));b.append(time,body,el('span','›'));b.style.borderLeftColor=colors[x.category];b.onclick=()=>editor(x);list.append(b);});
  const free=$('free');free.replaceChildren();let cursor='08:00';const gaps=[];
- items.forEach(x=>{if(x.end<=cursor||x.start>='18:00')return;if(x.start>cursor)gaps.push([cursor,x.start]);cursor=x.end>cursor?x.end:cursor;});if(cursor<'18:00')gaps.push([cursor,'18:00']);
+ const blocks=items.concat((filter==='all'||filter===actor)?PaxAgendaExtras.busy(selected):[]).sort((a,b)=>a.start.localeCompare(b.start));
+ if(PaxAgendaExtras.busy(selected).length&&(filter==='all'||filter===actor))free.append(el('p','Inclui os horários ocupados do Google consultados nesta sessão.'));
+ blocks.forEach(x=>{if(x.end<=cursor||x.start>='18:00')return;if(x.start>cursor)gaps.push([cursor,x.start]);cursor=x.end>cursor?x.end:cursor;});if(cursor<'18:00')gaps.push([cursor,'18:00']);
  if(!gaps.length)free.append(el('p','Sem intervalo livre nesse período.'));else gaps.forEach(g=>free.append(el('span',g.join(' – '),'paxag-freechip')));
 }
 function editor(x){
  if(!ready)return;editId=x?x.id:null;$('formtitle').textContent=x?'Compromisso':'Novo compromisso';$('title').value=x?x.title:'';$('category').value=x?x.category:(filter==='all'?actor:filter);$('date').value=x?x.date:selected;$('start').value=x?x.start:'09:00';$('end').value=x?x.end:'10:00';$('notes').value=x?x.notes:'';$('formerror').textContent='';
- const own=!x||x.author===actor;Array.from($('form').querySelectorAll('input,select,textarea')).forEach(n=>n.disabled=!own);$('save').hidden=!own;$('delete').hidden=!x||!own;if(!own)$('formerror').textContent='Compromisso criado por '+people[x.author]+'. Apenas o autor pode editar na interface.';$('dialog').showModal();
+ const own=!x||x.author===actor;Array.from($('form').querySelectorAll('input,select,textarea')).forEach(n=>n.disabled=!own);$('save').hidden=!own;$('delete').hidden=!x||!own;if(!own)$('formerror').textContent='Compromisso criado por '+people[x.author]+'. Apenas o autor pode editar na interface.';$('export').hidden=!x||!own;$('export').onclick=()=>{if(x&&own)PaxAgendaExtras.exportEvent(x);};$('dialog').showModal();
 }
 async function save(e){
  e.preventDefault();if(writing)return;if(!ready||!connected){$('formerror').textContent='Sem conexão. Nenhum dado foi salvo.';return;}
@@ -120,6 +125,28 @@ async function remove(){
  if(writing||!connected||!editId||!events.some(x=>x.id===editId&&x.author===actor))return;
  if(!confirm('Excluir este compromisso?'))return;
  const my=generation;writing=true;try{await ref.child(editId).remove();if(my===generation){$('dialog').close();status('Excluído');}}catch(e){if(my===generation)$('formerror').textContent='Falha ao excluir.';}finally{if(my===generation)writing=false;}
+}
+function safeBooking(raw){
+ try{const u=new URL(raw);if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+ if(u.hostname==='calendar.app.google'&&/^\/[a-zA-Z0-9_-]+\/?$/.test(u.pathname))return u.href;
+ if(u.hostname==='calendar.google.com'&&/\/appointments\/(?:schedules|booking)\//.test(u.pathname))return u.href;
+ return null;}catch(e){return null;}
+}
+function renderLinks(){if(!panel||!ready||actor==='paulo')return;
+ const list=$('booklinks');list.replaceChildren();for(const who of ['leandro','thays']){
+ const row=el('div',undefined,'paxag-event');const body=el('span',undefined,'paxag-eventbody');body.append(el('strong',people[who]),el('small',links[who]?'Link cadastrado':'Link ainda não cadastrado'));
+ row.append(body);if(links[who]){const a=el('a','Agendar','paxag-bookopen');a.href=links[who];a.target='_blank';a.rel='noopener noreferrer';row.append(a);}list.append(row);
+ }}
+function setupLinks(k,my){
+ linkRef.on('value',async snap=>{
+  const vals=snap.val()||{};let next={};
+  for(const who of ['leandro','thays'])if(vals[who])try{const v=await decrypt('booking-'+who,vals[who],k);const url=safeBooking(v.url);if(url)next[who]=url;}catch(e){}
+  if(my!==generation)return;links=next;$('bookurl').value=links[actor]||'';renderLinks();
+ },()=>{if(my===generation)$('bookstatus').textContent='Não foi possível acessar os links.';});
+ $('booksave').onclick=async()=>{if(my!==generation||!connected)return;const raw=$('bookurl').value.trim(),url=raw?safeBooking(raw):'';
+ if(raw&&!url){$('bookstatus').textContent='Use somente um link oficial de reservas do Google Agenda.';return;}
+ try{if(url){const record=await encrypt('booking-'+actor,{url},k);if(my!==generation)return;await linkRef.child(actor).set(record);}else{if(links[actor]&&!confirm('Remover seu link de agendamento do PAX?'))return;await linkRef.child(actor).remove();}if(my===generation)$('bookstatus').textContent='Link atualizado.';}catch(e){if(my===generation)$('bookstatus').textContent='Falha ao salvar o link.';}
+ };
 }
 window.PaxAgenda={open};
 })();

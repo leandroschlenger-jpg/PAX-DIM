@@ -27,11 +27,15 @@ const entry='    <!-- Área de entrada de PIN (oculta inicialmente) -->';
 assert.equal(page.split(entry).length,2);
 page=page.replace('      </section>\n    </div>\n\n'+entry,'      </section>\n'+card+'\n    </div>\n\n'+entry);
 assert.equal(page.split('class="paxag-launch"').length,2);
+const install='<button type="button" id="pax-install">Instalar PAX no dispositivo</button><div id="pax-install-help" hidden>Android ou notebook: no Chrome ou Edge, procure Instalar aplicativo no menu. iPhone: no Safari, toque em Compartilhar e Adicionar à Tela de Início. O PAX usa conexão para sincronizar os dados.</div>';
+page=page.replace(card,()=>card+install);
+page=page.replace('</head>','<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/pax-icon-180.png">\n</head>');
+
 page=page.replace('</head>',()=>'<style>'+fs.readFileSync('pjs/agenda.css','utf8')+'</style>\n</head>');
-page=page.replace('</body>',()=>'<script>'+fs.readFileSync('pjs/agenda.js','utf8')+'</script>\n</body>');
+page=page.replace('</body>',()=>'<script>'+fs.readFileSync('pjs/agenda-extras.js','utf8')+'\n'+fs.readFileSync('pjs/agenda.js','utf8')+'\n'+fs.readFileSync('pwa/install.js','utf8')+'</script>\n</body>');
 assert.ok(page.includes('id="lsav-pjs"'));
 assert.equal(page.split('v1.147.590').length,3);
-page=page.replaceAll('v1.147.590','v1.148.591');
+page=page.replaceAll('v1.147.590','v1.149.592');
 for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad','lsav-pjs-thays']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }
@@ -39,4 +43,5 @@ assert.ok(!/AIza[\\w-]{10,}/.test(page),'Chave Firebase desnecessária no client
 assert.ok(page.includes('function prepareProfileView()'));
 fs.writeFileSync(out, page);
 fs.copyFileSync(out,'dist/index.html');
+for(const name of ['manifest.webmanifest','sw.js','pax-icon-180.png','pax-icon-192.png','pax-icon-512.png'])fs.copyFileSync('pwa/'+name,'dist/'+name);
 console.log('PAX DIM: duas paginas geradas com cinco perfis empresariais independentes.');
