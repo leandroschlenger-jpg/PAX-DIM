@@ -1,0 +1,125 @@
+/* PAX Agenda: independent encrypted family workspace. No financial data access. */
+(function(){
+'use strict';
+const people={leandro:'Leandro',thays:'Thays',paulo:'Paulo'};
+const calendars={familia:'Família',leandro:'Leandro',thays:'Thays',paulo:'Paulo',scout:'Scout',sizai:'SIZAI',crivo:'Crivo',triad:'Triad',thayspj:'Thays PJ'};
+const colors={familia:'#a39afa',leandro:'#6299ff',thays:'#f293be',paulo:'#c397ff',scout:'#70a6fe',sizai:'#4ce0de',crivo:'#bd98ff',triad:'#55d3a0',thayspj:'#63d4bd'};
+const $=id=>document.getElementById('paxag-'+id);
+const enc=new TextEncoder(), dec=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+let panel,ref,key,events=[],actor='',ready=false,generation=0,view='month',selected='',filter='all',editId=null,connectedRef,connected=false,revision=0,writing=false;
+function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+const dateObj=s=>new Date(s+'T12:00:00');
+function format(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function addDays(s,n){const d=dateObj(s);d.setDate(d.getDate()+n);return format(d);}
+const label=(s,opts)=>dateObj(s).toLocaleDateString('pt-BR',opts);
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+function status(t){$('status').textContent=t;}
+function detach(){generation++;if(ref)ref.off();if(connectedRef)connectedRef.off();ref=null;connectedRef=null;key=null;events=[];ready=false;connected=false;writing=false;actor='';}
+function close(){detach();if(panel){panel.remove();panel=null;}document.body.classList.remove('paxag-open');}
+function open(){
+if(panel)return;
+panel=el('section',undefined,'paxag');panel.setAttribute('aria-label','PAX Agenda');panel.innerHTML=`
+ <header class="paxag-head"><button type="button" id="paxag-close" aria-label="Voltar">‹</button><div><strong>PAX<span>.</span></strong><small>AGENDA</small></div><div id="paxag-status" role="status">Agenda privada</div></header>
+ <main class="paxag-main">
+ <section id="paxag-access" class="paxag-card"><h1>Agenda compartilhada</h1><p>Conecte os membros da família usando o mesmo código privado. O código protege o conteúdo da agenda e não deve ser publicado.</p>
+ <label>Quem está entrando?<select id="paxag-person"><option value="leandro">Leandro</option><option value="thays">Thays</option><option value="paulo">Paulo</option></select></label>
+ <label>Código do grupo<input id="paxag-code" type="password" autocomplete="off" placeholder="Cole o código privado"></label>
+ <button type="button" class="paxag-primary" id="paxag-unlock">Entrar na agenda</button>
+ <button type="button" class="paxag-secondary" id="paxag-newgroup">Criar novo grupo</button>
+ <div id="paxag-secret" hidden><p>Guarde este código em um local seguro. Compartilhe apenas com os membros autorizados. Sem ele, não será possível recuperar os compromissos.</p><output id="paxag-generated"></output><button type="button" id="paxag-copy" class="paxag-secondary">Copiar código</button><button type="button" id="paxag-confirm" class="paxag-primary">Já guardei, entrar</button></div>
+ <p id="paxag-error" role="alert" class="paxag-error"></p></section>
+ <section id="paxag-calendar" hidden>
+ <div class="paxag-title"><div><h1>Minha agenda</h1><p id="paxag-who"></p></div><button type="button" class="paxag-primary" id="paxag-add">+ Compromisso</button></div>
+ <div class="paxag-card paxag-tools"><div class="paxag-segment" id="paxag-views"><button type="button" data-view="month">Mês</button><button type="button" data-view="week">Semana</button><button type="button" data-view="day">Dia</button></div><label>Calendário<select id="paxag-filter"><option value="all">Todos</option></select></label>
+ <div class="paxag-nav"><button id="paxag-prev" aria-label="Anterior">‹</button><strong id="paxag-period"></strong><button id="paxag-next" aria-label="Próximo">›</button><button id="paxag-today">Hoje</button></div><div id="paxag-grid" class="paxag-grid"></div></div>
+ <section class="paxag-card"><div class="paxag-listhead"><h2 id="paxag-listtitle"></h2><span id="paxag-count"></span></div><div id="paxag-list"></div></section>
+ <section class="paxag-card"><h2>Disponibilidade do dia</h2><p>Horário de referência: 08h às 18h, Brasília. Intervalos sem compromissos no calendário selecionado.</p><div id="paxag-free"></div></section>
+ <section class="paxag-card"><h2>Agendamento externo</h2><p>Planejado para uma segunda etapa. A página externa será separada da agenda familiar, com autorização e horários publicados somente pelos adultos e empresas.</p></section>
+ <button type="button" id="paxag-exit" class="paxag-secondary">Sair da agenda</button></section>
+ <dialog id="paxag-dialog"><form id="paxag-form"><h2 id="paxag-formtitle">Novo compromisso</h2><label>Título<input id="paxag-title" maxlength="120" required></label><label>Calendário<select id="paxag-category"></select></label><label>Data<input id="paxag-date" type="date" required></label><div class="paxag-times"><label>Início<input id="paxag-start" type="time" required></label><label>Fim<input id="paxag-end" type="time" required></label></div><label>Local ou observação<textarea id="paxag-notes" rows="3" maxlength="400"></textarea></label><p id="paxag-formerror" role="alert" class="paxag-error"></p><button class="paxag-primary" type="submit" id="paxag-save">Salvar</button><button class="paxag-secondary" type="button" id="paxag-delete" hidden>Excluir compromisso</button><button class="paxag-secondary" type="button" id="paxag-cancel">Cancelar</button></form></dialog>
+ </main>`;
+ document.body.append(panel);document.body.classList.add('paxag-open');
+ $('close').onclick=close;$('exit').onclick=close;
+ $('newgroup').onclick=()=>{const code=b64(crypto.getRandomValues(new Uint8Array(32)));$('generated').textContent=code;$('secret').hidden=false;$('code').value=code;$('error').textContent='';};
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('generated').textContent);$('copy').textContent='Código copiado';}catch(e){$('error').textContent='Selecione e copie o código manualmente.';}};
+ $('unlock').onclick=unlock;$('confirm').onclick=unlock;
+ Object.entries(calendars).forEach(([id,name])=>{$('filter').add(new Option(name,id));$('category').add(new Option(name,id));});
+ $('filter').onchange=()=>{filter=$('filter').value;render();};
+ $('views').onclick=e=>{if(e.target.dataset.view){view=e.target.dataset.view;render();}};
+ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('today').onclick=()=>{selected=today();render();};
+ $('add').onclick=()=>editor();$('cancel').onclick=()=>$('dialog').close();$('form').onsubmit=save;$('delete').onclick=remove;
+ selected=today();filter='all';view='month';
+}
+async function unlock(){
+ const raw=$('code').value.trim();if(!/^[A-Za-z0-9_-]{43}$/.test(raw)){ $('error').textContent='Informe o código privado de 43 caracteres.';return;}
+ const person=$('person').value;if(!people[person])return;
+ if(!crypto.subtle||!window.firebase){$('error').textContent='Não foi possível iniciar a proteção da agenda. Use HTTPS e tente novamente.';return;}
+ detach();const my=++generation;actor=person;$('unlock').disabled=true;$('confirm').disabled=true;status('Conectando…');
+ try{
+  const secret=unb64(raw);if(secret.length!==32)throw Error('code');
+  // Derive separate AES and address keys to avoid exposing the encryption secret.
+  const material=await crypto.subtle.importKey('raw',secret,'HKDF',false,['deriveKey','deriveBits']);
+  const salt=enc.encode('PAX Agenda v1');
+  const k=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:enc.encode('events')},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const address=b64(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info:enc.encode('workspace')},material,256));
+  secret.fill(0);if(my!==generation)return;
+  key=k;const app=firebase.apps.length?firebase.apps[0]:firebase.initializeApp({projectId:'pax-financeiro',databaseURL:'https://pax-financeiro-default-rtdb.firebaseio.com'});
+  const db=firebase.database(app);
+  ref=db.ref('pax/agenda_v1/'+address+'/events');
+  connectedRef=db.ref('.info/connected');connectedRef.on('value',s=>{if(my!==generation)return;connected=s.val()===true;if(ready)status(connected?'Sincronizado':'Sem conexão');});
+  ref.on('value',async snap=>{
+   const rev=++revision;try{
+    const rows=Object.entries(snap.val()||{});const result=await Promise.all(rows.map(async ([id,record])=>{try{const x=await decrypt(id,record,k);return valid(x)?Object.assign(x,{id}):null;}catch(e){return null;}}));
+    if(my!==generation||rev!==revision)return;
+    events=result.filter(Boolean);ready=true;$('access').hidden=true;$('calendar').hidden=false;$('code').value='';$('generated').textContent='';$('secret').hidden=true;$('who').textContent=people[actor]+' · Horário de Brasília';status(connected?'Sincronizado':'Sem conexão');render();
+    if(result.some(x=>!x))status('Alguns registros não puderam ser lidos');
+   }catch(e){if(my===generation)status('Erro ao ler agenda');}
+  },()=>{if(my!==generation)return;detach();status('Acesso indisponível');$('error').textContent='O Firebase não autorizou a agenda. Nenhum dado foi gravado. Não altere as regras de segurança por conta própria.';$('access').hidden=false;$('calendar').hidden=true;$('unlock').disabled=false;$('confirm').disabled=false;});
+ }catch(e){if(my!==generation)return;detach();status('Não conectado');$('error').textContent='Não foi possível conectar. Confira o código e a internet.';$('unlock').disabled=false;$('confirm').disabled=false;}
+}
+async function encrypt(id,value,k){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},k,enc.encode(JSON.stringify(value)));return {v:1,iv:b64(iv),data:b64(c)};}
+async function decrypt(id,r,k){if(!r||r.v!==1||typeof r.iv!=='string'||typeof r.data!=='string'||r.data.length>12000)throw Error('record');return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv),additionalData:enc.encode(id)},k,unb64(r.data))));}
+function valid(x){return x&&typeof x.title==='string'&&x.title.length<=120&&Object.hasOwn(calendars,x.category)&&Object.hasOwn(people,x.author)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&/^\d{2}:\d{2}$/.test(x.start)&&/^\d{2}:\d{2}$/.test(x.end)&&x.start<x.end&&typeof x.notes==='string'&&x.notes.length<=400;}
+function filtered(){return events.filter(x=>filter==='all'||x.category===filter);}
+function move(n){if(view==='month'){const d=dateObj(selected);d.setDate(1);d.setMonth(d.getMonth()+n);selected=format(d);}else selected=addDays(selected,n*(view==='week'?7:1));render();}
+function render(){
+ if(!ready)return;
+ $('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ const grid=$('grid');grid.replaceChildren();let begin=selected,days=1;
+ if(view==='month'){const first=selected.slice(0,7)+'-01';begin=addDays(first,-((dateObj(first).getDay()+6)%7));days=42;$('period').textContent=label(selected,{month:'long',year:'numeric'});}
+ else if(view==='week'){begin=addDays(selected,-((dateObj(selected).getDay()+6)%7));days=7;$('period').textContent=label(begin,{day:'numeric',month:'short'})+' a '+label(addDays(begin,6),{day:'numeric',month:'short'});}
+ else $('period').textContent=label(selected,{weekday:'short',day:'numeric',month:'short'});
+ grid.style.gridTemplateColumns=view==='day'?'1fr':'repeat(7,minmax(0,1fr))';
+ if(view!=='day')['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach(d=>grid.append(el('span',d,'paxag-weekday')));
+ const all=filtered();
+ for(let i=0;i<days;i++){const date=addDays(begin,i);const count=all.filter(e=>e.date===date);const b=el('button',undefined,'paxag-day');b.type='button';b.setAttribute('aria-label',label(date,{day:'numeric',month:'long',year:'numeric'})+', '+count.length+' compromissos');b.setAttribute('aria-pressed',String(date===selected));if(date===today())b.classList.add('is-today');if(view==='month'&&date.slice(0,7)!==selected.slice(0,7))b.classList.add('is-out');b.append(el('strong',view==='day'?label(date,{weekday:'long',day:'numeric'}):String(dateObj(date).getDate())));const dots=el('span',undefined,'paxag-dots');count.slice(0,4).forEach(x=>{const d=el('i');d.style.background=colors[x.category];dots.append(d);});b.append(dots);b.onclick=()=>{selected=date;render();};grid.append(b);}
+ $('listtitle').textContent=label(selected,{weekday:'long',day:'numeric',month:'long'});
+ const list=$('list');list.replaceChildren();const items=all.filter(x=>x.date===selected).sort((a,b)=>a.start.localeCompare(b.start));$('count').textContent=items.length+' compromisso'+(items.length===1?'':'s');
+ if(!items.length)list.append(el('p','Nenhum compromisso neste dia.','paxag-empty'));
+ items.forEach(x=>{const b=el('button',undefined,'paxag-event');b.type='button';const time=el('span',x.start+' – '+x.end,'paxag-time');const body=el('span',undefined,'paxag-eventbody');body.append(el('strong',x.title),el('small',calendars[x.category]+' · '+people[x.author]));if(x.notes)body.append(el('small',x.notes));b.append(time,body,el('span','›'));b.style.borderLeftColor=colors[x.category];b.onclick=()=>editor(x);list.append(b);});
+ const free=$('free');free.replaceChildren();let cursor='08:00';const gaps=[];
+ items.forEach(x=>{if(x.end<=cursor||x.start>='18:00')return;if(x.start>cursor)gaps.push([cursor,x.start]);cursor=x.end>cursor?x.end:cursor;});if(cursor<'18:00')gaps.push([cursor,'18:00']);
+ if(!gaps.length)free.append(el('p','Sem intervalo livre nesse período.'));else gaps.forEach(g=>free.append(el('span',g.join(' – '),'paxag-freechip')));
+}
+function editor(x){
+ if(!ready)return;editId=x?x.id:null;$('formtitle').textContent=x?'Compromisso':'Novo compromisso';$('title').value=x?x.title:'';$('category').value=x?x.category:(filter==='all'?actor:filter);$('date').value=x?x.date:selected;$('start').value=x?x.start:'09:00';$('end').value=x?x.end:'10:00';$('notes').value=x?x.notes:'';$('formerror').textContent='';
+ const own=!x||x.author===actor;Array.from($('form').querySelectorAll('input,select,textarea')).forEach(n=>n.disabled=!own);$('save').hidden=!own;$('delete').hidden=!x||!own;if(!own)$('formerror').textContent='Compromisso criado por '+people[x.author]+'. Apenas o autor pode editar na interface.';$('dialog').showModal();
+}
+async function save(e){
+ e.preventDefault();if(writing)return;if(!ready||!connected){$('formerror').textContent='Sem conexão. Nenhum dado foi salvo.';return;}
+ const existing=events.find(x=>x.id===editId);if(editId&&(!existing||existing.author!==actor))return;
+ const value={title:$('title').value.trim(),category:$('category').value,date:$('date').value,start:$('start').value,end:$('end').value,notes:$('notes').value.trim(),author:actor};
+ if(!value.title||!valid(value)){$('formerror').textContent='Preencha os campos e informe um fim posterior ao início.';return;}
+ if(events.some(x=>x.id!==editId&&x.date===value.date&&(x.category===value.category||x.author===actor)&&x.start<value.end&&x.end>value.start)){if(!confirm('Há um compromisso sobreposto. Salvar mesmo assim?'))return;}
+ const my=generation;writing=true;$('save').disabled=true;
+ try{const id=editId||b64(crypto.getRandomValues(new Uint8Array(18)));const payload=await encrypt(id,value,key);if(my!==generation)return;await ref.child(id).set(payload);if(my!==generation)return;selected=value.date;$('dialog').close();status('Salvo no Firebase');render();}catch(e){if(my===generation)$('formerror').textContent='Falha ao salvar. Tente novamente.';}finally{if(my===generation){writing=false;$('save').disabled=false;}}
+}
+async function remove(){
+ if(writing||!connected||!editId||!events.some(x=>x.id===editId&&x.author===actor))return;
+ if(!confirm('Excluir este compromisso?'))return;
+ const my=generation;writing=true;try{await ref.child(editId).remove();if(my===generation){$('dialog').close();status('Excluído');}}catch(e){if(my===generation)$('formerror').textContent='Falha ao excluir.';}finally{if(my===generation)writing=false;}
+}
+window.PaxAgenda={open};
+})();

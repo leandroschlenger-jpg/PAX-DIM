@@ -22,8 +22,16 @@ for (const name of icons) {
   assert.equal(page.split(path).length, 2, 'Imagem ausente ou duplicada: '+name);
   page = page.replace(path, 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64'));
 }
+const card='<button class="paxag-launch" type="button" onclick="PaxAgenda.open()"><span class="paxag-launch-icon" aria-hidden="true">▦</span><span>PAX Agenda<small>Calendário compartilhado</small></span><b aria-hidden="true">›</b></button>';
+const entry='    <!-- Área de entrada de PIN (oculta inicialmente) -->';
+assert.equal(page.split(entry).length,2);
+page=page.replace('      </section>\n    </div>\n\n'+entry,'      </section>\n'+card+'\n    </div>\n\n'+entry);
+assert.equal(page.split('class="paxag-launch"').length,2);
+page=page.replace('</head>',()=>'<style>'+fs.readFileSync('pjs/agenda.css','utf8')+'</style>\n</head>');
+page=page.replace('</body>',()=>'<script>'+fs.readFileSync('pjs/agenda.js','utf8')+'</script>\n</body>');
 assert.ok(page.includes('id="lsav-pjs"'));
 assert.equal(page.split('v1.147.590').length,3);
+page=page.replaceAll('v1.147.590','v1.148.591');
 for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad','lsav-pjs-thays']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }
