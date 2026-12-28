@@ -126,7 +126,7 @@ index 0b36432..64a90f4 100644
 @@ -451,3 +516,3 @@ inter-events:none}
        <input id="ifile" type="file" accept=".json" style="display:none" onchange="importData(event)">
 -      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.141.582</div>
-+      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.147.589</div>
++      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.147.590</div>
      </div>
 @@ -697,3 +762,14 @@ function loginAs(key){
  }
@@ -152,7 +152,7 @@ index 0b36432..64a90f4 100644
 +  {id:'pjs_sizai',el:'lsav-pjs-sizai',ini:'SZ',bg:'#0c687f'},
 +  {id:'pjs_crivo',el:'lsav-pjs-crivo',ini:'CR',bg:'#6547b9'},
 +  {id:'pjs_triad',el:'lsav-pjs-triad',ini:'TR',bg:'#19764f'},
-+  {id:'pjs_thays',el:'lsav-pjs-thays',ini:'TP',bg:'#98617f'}
++  {id:'pjs_thays',el:'lsav-pjs-thays',ini:'TP',bg:'#075b60'}
  ];
 +var SCOUT_DEFAULT='Orbital';
 +var SCOUT_ICONS=[
@@ -169,7 +169,7 @@ index 0b36432..64a90f4 100644
 +}
 +function avatarSrc(id){
 +  var photo=localStorage.getItem('pax_av_'+id);
-+  if(id!=='pjs')return photo||({pjs_sizai:'pjs/sizai.webp',pjs_crivo:'pjs/crivo.webp',pjs_triad:'pjs/triad.webp'}[id]||null);
++  if(id!=='pjs')return photo||({pjs_sizai:'pjs/sizai.webp',pjs_crivo:'pjs/crivo.webp',pjs_triad:'pjs/triad.webp',pjs_thays:'pjs/thays.webp'}[id]||null);
 +  if(photo&&localStorage.getItem('pax_scout_pjs')==='photo')return photo;
 +  return scoutIcon().src;
 +}
@@ -775,5 +775,5 @@ index 0b36432..64a90f4 100644
 @@ -5072,3 +5351,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
  </script>
 -<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.141.582</div>
-+<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.147.589</div>
++<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.147.590</div>
  </body>
