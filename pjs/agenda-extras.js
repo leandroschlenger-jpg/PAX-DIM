@@ -65,6 +65,7 @@ function remind(events,actor){
  if(active!==actor||typeof Notification==='undefined'||Notification.permission!=='granted')return;
  const now=Date.now();
  for(const x of events.filter(x=>x.author===actor||x.category===actor||x.category==='familia')){
+  if(!x.start||x.status==='tentative')continue;
   const start=new Date(x.date+'T'+x.start+':00-03:00').getTime(),delta=start-now;
   if(delta>0&&delta<=15*60000&&!notified.has(x.id)){
    notified.add(x.id);
@@ -79,6 +80,7 @@ const icsEscape=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').r
 function exportEvent(x){
  const utc=(d,t)=>new Date(d+'T'+t+':00-03:00').toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ if(!x.start){alert('Este compromisso não tem horário definido. Defina um horário antes de exportar.');return;}
  const content=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PAX DIM//Agenda//PT-BR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+icsEscape(x.id)+'@paxdim.netlify.app','DTSTAMP:'+stamp,'DTSTART:'+utc(x.date,x.start),'DTEND:'+utc(x.date,x.end),'SUMMARY:'+icsEscape(x.title),'END:VEVENT','END:VCALENDAR',''].join('\r\n');
  const url=URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='PAX-compromisso.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

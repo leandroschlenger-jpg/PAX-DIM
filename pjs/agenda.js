@@ -31,7 +31,7 @@ panel=el('section',undefined,'paxag');panel.setAttribute('aria-label','PAX Agend
  <div id="paxag-secret" hidden><p>Guarde este código em um local seguro. Compartilhe apenas com os membros autorizados. Sem ele, não será possível recuperar os compromissos.</p><output id="paxag-generated"></output><button type="button" id="paxag-copy" class="paxag-secondary">Copiar código</button><button type="button" id="paxag-confirm" class="paxag-primary">Já guardei, entrar</button></div>
  <p id="paxag-error" role="alert" class="paxag-error"></p></section>
  <section id="paxag-calendar" hidden>
- <div class="paxag-title"><div><h1>Minha agenda</h1><p id="paxag-who"></p></div><button type="button" class="paxag-primary" id="paxag-add">+ Compromisso</button></div>
+ <div class="paxag-title"><div><h1>Minha agenda</h1><p id="paxag-who"></p></div><div><button type="button" class="paxag-primary" id="paxag-add">+ Compromisso</button><button type="button" class="paxag-secondary" id="paxag-import">Importar</button></div></div>
  <div class="paxag-card paxag-tools"><div class="paxag-segment" id="paxag-views"><button type="button" data-view="month">Mês</button><button type="button" data-view="week">Semana</button><button type="button" data-view="day">Dia</button></div><label>Calendário<select id="paxag-filter"><option value="all">Todos</option></select></label>
  <div class="paxag-nav"><button id="paxag-prev" aria-label="Anterior">‹</button><strong id="paxag-period"></strong><button id="paxag-next" aria-label="Próximo">›</button><button id="paxag-today">Hoje</button></div><div id="paxag-grid" class="paxag-grid"></div></div>
  <section class="paxag-card"><div class="paxag-listhead"><h2 id="paxag-listtitle"></h2><span id="paxag-count"></span></div><div id="paxag-list"></div></section>
@@ -40,7 +40,8 @@ panel=el('section',undefined,'paxag');panel.setAttribute('aria-label','PAX Agend
  <section class="paxag-card" id="paxag-booking" hidden><h2>Meus links de agendamento</h2><p>Leandro e Thays podem cadastrar seus próprios links de reservas do Google Agenda. Os links não publicam a agenda PAX; compartilhe apenas o link da sua página de reservas.</p><label>Seu link Google Agenda<input id="paxag-bookurl" type="url" placeholder="https://calendar.app.google/…" autocomplete="off"></label><button type="button" class="paxag-primary" id="paxag-booksave">Salvar meu link</button><div id="paxag-booklinks"></div><p id="paxag-bookstatus" role="status"></p><p>Crie a página de reservas no Google Agenda em um computador, escolha a duração padrão de 45 minutos e defina sua própria disponibilidade e copie o link. <a href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Abrir Google Agenda</a></p><p>Compromissos exclusivos do PAX não bloqueiam o Google automaticamente. Exporte os compromissos relevantes para sua agenda Google antes de divulgar horários.</p></section>
  <section class="paxag-card"><h2>Lembretes</h2><p>Notificação genérica 15 minutos antes de um compromisso, enquanto a agenda estiver aberta. Não inclui detalhes na tela bloqueada.</p><button type="button" class="paxag-secondary" id="paxag-reminder">Ativar notificações</button><p id="paxag-rstatus" role="status"></p></section>
  <button type="button" id="paxag-exit" class="paxag-secondary">Sair da agenda</button></section>
- <dialog id="paxag-dialog"><form id="paxag-form"><h2 id="paxag-formtitle">Novo compromisso</h2><label>Título<input id="paxag-title" maxlength="120" required></label><label>Calendário<select id="paxag-category"></select></label><label>Data<input id="paxag-date" type="date" required></label><div class="paxag-times"><label>Início<input id="paxag-start" type="time" required></label><label>Fim<input id="paxag-end" type="time" required></label></div><label>Local ou observação<textarea id="paxag-notes" rows="3" maxlength="400"></textarea></label><p id="paxag-formerror" role="alert" class="paxag-error"></p><button class="paxag-primary" type="submit" id="paxag-save">Salvar</button><button class="paxag-secondary" type="button" id="paxag-delete" hidden>Excluir compromisso</button><button class="paxag-secondary" type="button" id="paxag-export" hidden>Exportar para calendário (.ics)</button><button class="paxag-secondary" type="button" id="paxag-cancel">Cancelar</button></form></dialog>
+ <dialog id="paxag-dialog"><form id="paxag-form"><h2 id="paxag-formtitle">Novo compromisso</h2><label>Título<input id="paxag-title" maxlength="120" required></label><label>Calendário<select id="paxag-category"></select></label><label>Data<input id="paxag-date" type="date" required></label><label class="paxag-check"><input id="paxag-untimed" type="checkbox"> Sem horário definido</label><div class="paxag-times"><label>Início<input id="paxag-start" type="time"></label><label>Fim<input id="paxag-end" type="time"></label></div><label>Situação<select id="paxag-eventstatus"><option value="confirmed">Confirmado</option><option value="tentative">A confirmar / previsão</option></select></label><label>Local ou observação<textarea id="paxag-notes" rows="3" maxlength="400"></textarea></label><p id="paxag-formerror" role="alert" class="paxag-error"></p><button class="paxag-primary" type="submit" id="paxag-save">Salvar</button><button class="paxag-secondary" type="button" id="paxag-delete" hidden>Excluir compromisso</button><button class="paxag-secondary" type="button" id="paxag-export" hidden>Exportar para calendário (.ics)</button><button class="paxag-secondary" type="button" id="paxag-cancel">Cancelar</button></form></dialog>
+ <dialog id="paxag-importdialog"><h2>Importar compromissos</h2><p>Cole um relatório JSON. Revise antes de salvar. Os eventos são criptografados; nenhum horário é atribuído automaticamente.</p><label>Relatório JSON<textarea id="paxag-importtext" rows="8" placeholder="Cole aqui a lista de compromissos"></textarea></label><p id="paxag-importstatus" role="status"></p><div id="paxag-importpreview"></div><button type="button" id="paxag-importreview" class="paxag-primary">Revisar</button><button type="button" id="paxag-importsave" class="paxag-primary" hidden>Salvar compromissos</button><button type="button" id="paxag-importcancel" class="paxag-secondary">Fechar</button></dialog>
  </main>`;
  document.body.append(panel);document.body.classList.add('paxag-open');
  $('close').onclick=close;$('exit').onclick=close;
@@ -51,7 +52,7 @@ panel=el('section',undefined,'paxag');panel.setAttribute('aria-label','PAX Agend
  $('filter').onchange=()=>{filter=$('filter').value;render();};
  $('views').onclick=e=>{if(e.target.dataset.view){view=e.target.dataset.view;render();}};
  $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('today').onclick=()=>{selected=today();render();};
- $('add').onclick=()=>editor();$('cancel').onclick=()=>$('dialog').close();$('form').onsubmit=save;$('delete').onclick=remove;
+ $('add').onclick=()=>editor();$('untimed').onchange=syncTimes;$('import').onclick=openImport;$('importreview').onclick=reviewImport;$('importsave').onclick=saveImport;$('importcancel').onclick=()=>$('importdialog').close();$('importtext').oninput=()=>{$('importsave').hidden=true;$('importpreview').replaceChildren();importRows=[];};$('cancel').onclick=()=>$('dialog').close();$('form').onsubmit=save;$('delete').onclick=remove;
  selected=today();filter='all';view='month';
 }
 async function unlock(){
@@ -84,7 +85,9 @@ async function unlock(){
 }
 async function encrypt(id,value,k){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(id)},k,enc.encode(JSON.stringify(value)));return {v:1,iv:b64(iv),data:b64(c)};}
 async function decrypt(id,r,k){if(!r||r.v!==1||typeof r.iv!=='string'||typeof r.data!=='string'||r.data.length>12000)throw Error('record');return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv),additionalData:enc.encode(id)},k,unb64(r.data))));}
-function valid(x){return x&&typeof x.title==='string'&&x.title.length<=120&&Object.hasOwn(calendars,x.category)&&Object.hasOwn(people,x.author)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&/^\d{2}:\d{2}$/.test(x.start)&&/^\d{2}:\d{2}$/.test(x.end)&&x.start<x.end&&typeof x.notes==='string'&&x.notes.length<=400;}
+function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&format(dateObj(s))===s;}
+function validTime(s){return typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);}
+function valid(x){return x&&typeof x.title==='string'&&x.title.length<=120&&Object.hasOwn(calendars,x.category)&&Object.hasOwn(people,x.author)&&validDate(x.date)&&((x.start===''&&x.end==='')||(validTime(x.start)&&validTime(x.end)&&x.start<x.end))&&(!x.status||['confirmed','tentative'].includes(x.status))&&typeof x.notes==='string'&&x.notes.length<=400;}
 function filtered(){return events.filter(x=>filter==='all'||x.category===filter);}
 function move(n){if(view==='month'){const d=dateObj(selected);d.setDate(1);d.setMonth(d.getMonth()+n);selected=format(d);}else selected=addDays(selected,n*(view==='week'?7:1));render();}
 function render(){
@@ -101,25 +104,65 @@ function render(){
  $('listtitle').textContent=label(selected,{weekday:'long',day:'numeric',month:'long'});
  const list=$('list');list.replaceChildren();const items=all.filter(x=>x.date===selected).sort((a,b)=>a.start.localeCompare(b.start));$('count').textContent=items.length+' compromisso'+(items.length===1?'':'s');
  if(!items.length)list.append(el('p','Nenhum compromisso neste dia.','paxag-empty'));
- items.forEach(x=>{const b=el('button',undefined,'paxag-event');b.type='button';const time=el('span',x.start+' – '+x.end,'paxag-time');const body=el('span',undefined,'paxag-eventbody');body.append(el('strong',x.title),el('small',calendars[x.category]+' · '+people[x.author]));if(x.notes)body.append(el('small',x.notes));b.append(time,body,el('span','›'));b.style.borderLeftColor=colors[x.category];b.onclick=()=>editor(x);list.append(b);});
+ items.forEach(x=>{const b=el('button',undefined,'paxag-event');b.type='button';const time=el('span',x.start?x.start+' – '+x.end:'Sem horário','paxag-time');const body=el('span',undefined,'paxag-eventbody');body.append(el('strong',x.title),el('small',calendars[x.category]+' · '+people[x.author]));if(x.status==='tentative')body.append(el('small','A confirmar / previsão'));if(x.notes)body.append(el('small',x.notes));b.append(time,body,el('span','›'));b.style.borderLeftColor=colors[x.category];b.onclick=()=>editor(x);list.append(b);});
  const free=$('free');free.replaceChildren();let cursor='08:00';const gaps=[];
- const blocks=items.concat((filter==='all'||filter===actor)?PaxAgendaExtras.busy(selected):[]).sort((a,b)=>a.start.localeCompare(b.start));
+ const blocks=items.filter(x=>x.start&&x.end&&x.status!=='tentative').concat((filter==='all'||filter===actor)?PaxAgendaExtras.busy(selected):[]).sort((a,b)=>a.start.localeCompare(b.start));
+ if(items.some(x=>!x.start||x.status==='tentative'))free.append(el('p','Eventos sem horário ou provisórios não bloqueiam intervalos automaticamente.'));
  if(PaxAgendaExtras.busy(selected).length&&(filter==='all'||filter===actor))free.append(el('p','Inclui os horários ocupados do Google consultados nesta sessão.'));
  blocks.forEach(x=>{if(x.end<=cursor||x.start>='18:00')return;if(x.start>cursor)gaps.push([cursor,x.start]);cursor=x.end>cursor?x.end:cursor;});if(cursor<'18:00')gaps.push([cursor,'18:00']);
  if(!gaps.length)free.append(el('p','Sem intervalo livre nesse período.'));else gaps.forEach(g=>free.append(el('span',g.join(' – '),'paxag-freechip')));
 }
+function syncTimes(){const off=$('untimed').checked;for(const id of ['start','end']){$(id).disabled=off;$  (id).required=!off;if(off)$(id).value='';}}
 function editor(x){
- if(!ready)return;editId=x?x.id:null;$('formtitle').textContent=x?'Compromisso':'Novo compromisso';$('title').value=x?x.title:'';$('category').value=x?x.category:(filter==='all'?actor:filter);$('date').value=x?x.date:selected;$('start').value=x?x.start:'09:00';$('end').value=x?x.end:'10:00';$('notes').value=x?x.notes:'';$('formerror').textContent='';
- const own=!x||x.author===actor;Array.from($('form').querySelectorAll('input,select,textarea')).forEach(n=>n.disabled=!own);$('save').hidden=!own;$('delete').hidden=!x||!own;if(!own)$('formerror').textContent='Compromisso criado por '+people[x.author]+'. Apenas o autor pode editar na interface.';$('export').hidden=!x||!own;$('export').onclick=()=>{if(x&&own)PaxAgendaExtras.exportEvent(x);};$('dialog').showModal();
+ if(!ready)return;editId=x?x.id:null;$('formtitle').textContent=x?'Compromisso':'Novo compromisso';$('title').value=x?x.title:'';$('category').value=x?x.category:(filter==='all'?actor:filter);$('date').value=x?x.date:selected;$('untimed').checked=!x||!x.start;$('start').value=x?x.start:'';$('end').value=x?x.end:'';$('eventstatus').value=x?.status||'confirmed';$('notes').value=x?x.notes:'';$('formerror').textContent='';
+ const own=!x||x.author===actor;Array.from($('form').querySelectorAll('input,select,textarea')).forEach(n=>n.disabled=!own);if(own)syncTimes();$('save').hidden=!own;$('delete').hidden=!x||!own;if(!own)$('formerror').textContent='Compromisso criado por '+people[x.author]+'. Apenas o autor pode editar na interface.';$('export').hidden=!x||!own;$('export').onclick=()=>{if(x&&own)PaxAgendaExtras.exportEvent(x);};$('dialog').showModal();
 }
 async function save(e){
  e.preventDefault();if(writing)return;if(!ready||!connected){$('formerror').textContent='Sem conexão. Nenhum dado foi salvo.';return;}
  const existing=events.find(x=>x.id===editId);if(editId&&(!existing||existing.author!==actor))return;
- const value={title:$('title').value.trim(),category:$('category').value,date:$('date').value,start:$('start').value,end:$('end').value,notes:$('notes').value.trim(),author:actor};
+ const value={title:$('title').value.trim(),category:$('category').value,date:$('date').value,start:$('untimed').checked?'':$('start').value,end:$('untimed').checked?'':$('end').value,status:$('eventstatus').value,notes:$('notes').value.trim(),author:actor};
  if(!value.title||!valid(value)){$('formerror').textContent='Preencha os campos e informe um fim posterior ao início.';return;}
- if(events.some(x=>x.id!==editId&&x.date===value.date&&(x.category===value.category||x.author===actor)&&x.start<value.end&&x.end>value.start)){if(!confirm('Há um compromisso sobreposto. Salvar mesmo assim?'))return;}
+ if(value.start&&events.some(x=>x.start&&x.end&&x.id!==editId&&x.date===value.date&&(x.category===value.category||x.author===actor)&&x.start<value.end&&x.end>value.start)){if(!confirm('Há um compromisso sobreposto. Salvar mesmo assim?'))return;}
  const my=generation;writing=true;$('save').disabled=true;
  try{const id=editId||b64(crypto.getRandomValues(new Uint8Array(18)));const payload=await encrypt(id,value,key);if(my!==generation)return;await ref.child(id).set(payload);if(my!==generation)return;selected=value.date;$('dialog').close();status('Salvo no Firebase');render();}catch(e){if(my===generation)$('formerror').textContent='Falha ao salvar. Tente novamente.';}finally{if(my===generation){writing=false;$('save').disabled=false;}}
+}
+let importRows=[];
+function openImport(){if(!ready)return;importRows=[];$('importtext').value='';$('importpreview').replaceChildren();$('importstatus').textContent='';$('importsave').hidden=true;$('importdialog').showModal();}
+function reviewImport(){
+ importRows=[];$('importsave').hidden=true;$('importpreview').replaceChildren();
+ try{
+  const text=$('importtext').value;if(text.length>200000)throw Error('Relatório muito grande');
+  const rows=JSON.parse(text);if(!Array.isArray(rows)||rows.length<1||rows.length>200)throw Error('Use uma lista JSON de 1 a 200 compromissos.');
+  const seen=new Set(events.map(signature));
+  let skips=0;
+  for(const row of rows){
+   const v={title:row.title,category:row.category,date:row.date,start:row.start??'',end:row.end??'',status:row.status??'confirmed',notes:row.notes??'',author:actor};
+   if(!valid(v)||!v.title.trim())throw Error('Campos inválidos em um compromisso. Confira título, data, categoria, horário e situação.');
+   if(row.repeat!==undefined&&row.repeat!=='weekly')throw Error('Recorrência inválida.');
+   if(row.repeat==='weekly'&&(!validDate(row.until)||row.until<v.date))throw Error('Informe o fim da recorrência semanal.');
+   for(let day=v.date, count=0; ;day=addDays(day,7)){
+    if(++count>104||importRows.length>=250)throw Error('Limite de importação excedido.');
+    const value={...v,date:day};const sig=signature(value);
+    if(seen.has(sig))skips++;else{seen.add(sig);importRows.push(value);}
+    if(row.repeat!=='weekly'||addDays(day,7)>row.until)break;
+   }
+  }
+  for(const x of importRows){const line=el('div',undefined,'paxag-event');line.append(el('span',x.date.split('-').reverse().join('/'),'paxag-time'),el('span',x.title+' · '+(x.start||'sem horário')+(x.status==='tentative'?' · a confirmar':''),'paxag-eventbody'));$('importpreview').append(line);}
+  $('importstatus').textContent=importRows.length+' novos compromissos; '+skips+' duplicados ignorados.';$('importsave').hidden=!importRows.length;
+ }catch(e){importRows=[];$('importstatus').textContent='Não foi possível revisar. '+(e instanceof SyntaxError?'JSON inválido.':e.message);}
+}
+function signature(x){return JSON.stringify([x.date,x.title.trim().normalize('NFC').toLocaleLowerCase('pt-BR'),x.category,x.start,x.end]);}
+async function saveImport(){
+ if(writing||!ready||!connected||!importRows.length)return;
+ const my=generation,rows=importRows.slice(),dbRef=ref,k=key;writing=true;$('importsave').disabled=true;
+ try{
+  const seen=new Set(events.map(signature)),updates={};let n=0;
+  for(const v of rows){const sig=signature(v);if(seen.has(sig))continue;seen.add(sig);const id=b64(crypto.getRandomValues(new Uint8Array(18)));updates[id]=await encrypt(id,v,k);n++;}
+  if(my!==generation||!connected)return;
+  if(n)await dbRef.update(updates);
+  if(my!==generation)return;
+  importRows=[];$('importtext').value='';$('importpreview').replaceChildren();$('importsave').hidden=true;$('importstatus').textContent=n+' compromissos gravados no Firebase.';status('Salvo no Firebase');if(n){selected=rows[0].date;render();}
+ }catch(e){if(my===generation)$('importstatus').textContent='Falha ao importar. Revise novamente antes de tentar.';}finally{if(my===generation){writing=false;$('importsave').disabled=false;}}
 }
 async function remove(){
  if(writing||!connected||!editId||!events.some(x=>x.id===editId&&x.author===actor))return;

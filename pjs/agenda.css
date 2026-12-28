@@ -11,3 +11,5 @@ body.paxag-open{overflow:hidden}.paxag{position:fixed;inset:0;z-index:100000;bac
 #pax-install{color:#bac8ee;text-align:center;font-size:13px;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid #283454;background:#11192b;width:100%}
 #pax-install[hidden],#pax-install-help[hidden]{display:none!important}
 #pax-install-help{font-size:12px;line-height:1.6;color:#aab8d9;background:#141b2e;padding:12px;border-radius:14px}
+
+.paxag label.paxag-check{flex-direction:row;align-items:center}.paxag .paxag-check input{width:18px;height:18px;accent-color:#8295ff}.paxag #paxag-importpreview{max-height:35vh;overflow:auto}.paxag #paxag-importpreview .paxag-eventbody{font-size:12px}
