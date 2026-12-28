@@ -23,12 +23,12 @@ for (const name of icons) {
   page = page.replace(path, 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64'));
 }
 assert.ok(page.includes('id="lsav-pjs"'));
-assert.equal(page.split('v1.146.588').length,3);
-for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad']) {
+assert.equal(page.split('v1.147.589').length,3);
+for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad','lsav-pjs-thays']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }
 assert.ok(!/AIza[\\w-]{10,}/.test(page),'Chave Firebase desnecessária no cliente');
 assert.ok(page.includes('function prepareProfileView()'));
 fs.writeFileSync(out, page);
 fs.copyFileSync(out,'dist/index.html');
-console.log('PAX DIM: duas paginas geradas com quatro perfis empresariais independentes.');
+console.log('PAX DIM: duas paginas geradas com cinco perfis empresariais independentes.');
