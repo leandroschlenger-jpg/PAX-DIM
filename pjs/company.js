@@ -27,7 +27,7 @@ function prepareProfileView(){
     group.querySelector('.atitle').textContent='Agrupar despesas';
     group.querySelector('.asub').textContent='Consolidar saídas com o prefixo “PJ - ”';
     next.querySelector('[onclick="preverAssinaturas()"] .asub').textContent='Cadastrar ou editar despesas recorrentes';
-    document.getElementById('log-filter').replaceChildren(new Option('PJs','all'));
+    document.getElementById('log-filter').replaceChildren(new Option(curUser.nome,'all'));
   }
   screen.replaceWith(next);
 }
@@ -134,15 +134,15 @@ function pjActivity(action){
   // Same activity view as LF, limited to events on this device in this profile.
   if(action==='login'||action==='nav')return;
   try{
-    var now=new Date(), key='pax_activity_pjs';
+    var now=new Date(), key='pax_activity_'+curUser.id;
     var items=JSON.parse(localStorage.getItem(key)||'[]');
-    items.unshift({u:'pjs',a:action,dt:now.toISOString().slice(0,10),t:now.toTimeString().slice(0,5)});
+    items.unshift({u:curUser.id,a:action,dt:now.toISOString().slice(0,10),t:now.toTimeString().slice(0,5)});
     localStorage.setItem(key,JSON.stringify(items.slice(0,200)));
   }catch(e){}
 }
 function pjOpenLog(){
   _logCache=[];
-  try{_logCache=JSON.parse(localStorage.getItem('pax_activity_pjs')||'[]').filter(function(e){return e.u==='pjs';});}catch(e){}
+  try{_logCache=JSON.parse(localStorage.getItem('pax_activity_'+curUser.id)||'[]').filter(function(e){return e.u===curUser.id;});}catch(e){}
   document.getElementById('log-overlay').style.display='block';
   renderLog();
 }
