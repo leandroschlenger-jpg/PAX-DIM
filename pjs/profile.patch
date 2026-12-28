@@ -97,7 +97,7 @@ index 32edaa3..73480ba 100644
 @@ -451,3 +492,3 @@ inter-events:none}
        <input id="ifile" type="file" accept=".json" style="display:none" onchange="importData(event)">
 -      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.141.582</div>
-+      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.144.586</div>
++      <div style="text-align:center;padding:24px 0 8px;font-size:11px;color:var(--t3);font-family:monospace;opacity:.5">v1.145.587</div>
      </div>
 @@ -697,3 +738,14 @@ function loginAs(key){
  }
@@ -139,7 +139,7 @@ index 32edaa3..73480ba 100644
 +}
 +function avatarSrc(id){
 +  var photo=localStorage.getItem('pax_av_'+id);
-+  if(id!=='pjs')return photo||({pjs_sizai:'pjs/sizai.webp',pjs_triad:'pjs/triad.webp'}[id]||null);
++  if(id!=='pjs')return photo||({pjs_sizai:'pjs/sizai.webp',pjs_crivo:'pjs/crivo.webp',pjs_triad:'pjs/triad.webp'}[id]||null);
 +  if(photo&&localStorage.getItem('pax_scout_pjs')==='photo')return photo;
 +  return scoutIcon().src;
 +}
@@ -167,7 +167,7 @@ index 32edaa3..73480ba 100644
 -    var stored=localStorage.getItem('pax_av_'+u.id);
 +    var stored=avatarSrc(u.id);
      if(stored){
-@@ -726,3 +819,13 @@ function lsSelectUser(userId){
+@@ -726,5 +819,15 @@ function lsSelectUser(userId){
    if(pinArea)pinArea.style.display='flex';
 -  var names={leandro:'Leandro',thays:'Thays',paulo:'Paulo'};
 +  var names={leandro:'Leandro',thays:'Thays',paulo:'Paulo',pjs:'Scout',pjs_sizai:'SIZAI',pjs_crivo:'Crivo',pjs_triad:'Triad'};
@@ -182,6 +182,8 @@ index 32edaa3..73480ba 100644
 +      el.before(avatar);
 +    }
 +  }
+   if(el)el.textContent=names[userId]||userId;
+   lsUpdateDots();
 @@ -736,3 +839,3 @@ function lsCancelPin(){
    var pinArea=document.getElementById('ls-pin-area');
 -  if(cards)cards.style.display='flex';
@@ -746,5 +748,5 @@ index 32edaa3..73480ba 100644
 @@ -5073,3 +5327,3 @@ window.openLog=openLog;window.closeLog=closeLog;window.renderLog=renderLog;
  </script>
 -<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.141.582</div>
-+<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.144.586</div>
++<div id="ver" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:var(--t3);opacity:.45;z-index:99999;pointer-events:none;font-family:monospace">v1.145.587</div>
  </body>

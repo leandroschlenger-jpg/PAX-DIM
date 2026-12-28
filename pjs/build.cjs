@@ -16,14 +16,14 @@ let page = fs.readFileSync(out, 'utf8');
 const marker = '/*__PJ_VIEW__*/';
 assert.equal(page.split(marker).length, 2);
 page = page.replace(marker, () => fs.readFileSync('pjs/company.js', 'utf8'));
-const icons = ['orbital','circuito','prisma','radar','hexa','sizai','triad'];
+const icons = ['orbital','circuito','prisma','radar','hexa','sizai','triad','crivo'];
 for (const name of icons) {
   const path = 'pjs/' + name + '.webp';
   assert.equal(page.split(path).length, 2, 'Imagem ausente ou duplicada: '+name);
   page = page.replace(path, 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64'));
 }
 assert.ok(page.includes('id="lsav-pjs"'));
-assert.equal(page.split('v1.144.586').length,3);
+assert.equal(page.split('v1.145.587').length,3);
 for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }
