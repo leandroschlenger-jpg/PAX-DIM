@@ -38,7 +38,7 @@ assert.equal(page.split('<button id="logBtn"').length,2);
 page=page.replace('<button id="logBtn"',bar+'<button id="logBtn"');
 assert.ok(page.includes('id="lsav-pjs"'));
 assert.equal(page.split('v1.147.590').length,3);
-page=page.replaceAll('v1.147.590','v1.151.594');
+page=page.replaceAll('v1.147.590','v1.152.595');
 for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad','lsav-pjs-thays']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }

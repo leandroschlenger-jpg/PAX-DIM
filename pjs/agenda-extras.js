@@ -64,7 +64,7 @@ function busy(day){return busyData.filter(x=>x.date===day);}
 function remind(events,actor){
  if(active!==actor||typeof Notification==='undefined'||Notification.permission!=='granted')return;
  const now=Date.now();
- for(const x of events.filter(x=>x.author===actor||x.category===actor||x.category==='familia')){
+ for(const x of events){
   if(!x.start||x.status==='tentative')continue;
   const start=new Date(x.date+'T'+x.start+':00-03:00').getTime(),delta=start-now;
   if(delta>0&&delta<=15*60000&&!notified.has(x.id)){
