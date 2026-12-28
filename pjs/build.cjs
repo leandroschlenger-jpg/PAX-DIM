@@ -23,7 +23,7 @@ for (const name of icons) {
   page = page.replace(path, 'data:image/webp;base64,' + fs.readFileSync(path).toString('base64'));
 }
 assert.ok(page.includes('id="lsav-pjs"'));
-assert.equal(page.split('v1.145.587').length,3);
+assert.equal(page.split('v1.146.588').length,3);
 for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }
