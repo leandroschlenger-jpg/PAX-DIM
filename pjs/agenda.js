@@ -21,7 +21,7 @@ function close(){detach();if(panel){panel.remove();panel=null;}document.body.cla
 function open(){
 if(panel)return;
 panel=el('section',undefined,'paxag');panel.setAttribute('aria-label','PAX Agenda');panel.innerHTML=`
- <header class="paxag-head"><button type="button" id="paxag-close" aria-label="Voltar">‹</button><div><strong>PAX<span>.</span></strong><small>AGENDA</small></div><div id="paxag-status" role="status">Agenda privada</div></header>
+ <header class="paxag-head"><button type="button" id="paxag-close" aria-label="Voltar">‹</button><div><strong>PAX<span>.</span></strong><small>AGENDA</small></div><div id="paxag-status" role="status">Agenda privada</div><button id="pax-guide-agenda" type="button" hidden aria-label="Rever tutorial da agenda">?</button></header>
  <main class="paxag-main">
  <section id="paxag-access" class="paxag-card"><h1>Agenda compartilhada</h1><p>Conecte os membros da família usando o mesmo código privado. O código protege o conteúdo da agenda e não deve ser publicado.</p>
  <label>Quem está entrando?<select id="paxag-person"><option value="leandro">Leandro</option><option value="thays">Thays</option><option value="paulo">Paulo</option></select></label>
@@ -76,7 +76,7 @@ async function unlock(){
    const rev=++revision;try{
     const rows=Object.entries(snap.val()||{});const result=await Promise.all(rows.map(async ([id,record])=>{try{const x=await decrypt(id,record,k);return valid(x)?Object.assign(x,{id}):null;}catch(e){return null;}}));
     if(my!==generation||rev!==revision)return;
-    events=result.filter(Boolean);const first=!ready;ready=true;$('access').hidden=true;$('calendar').hidden=false;$('code').value='';$('generated').textContent='';$('secret').hidden=true;$('who').textContent=people[actor]+' · Horário de Brasília';status(connected?'Sincronizado':'Sem conexão');if(first){PaxAgendaExtras.setup(actor,render,()=>events,()=>selected);if(actor!=='paulo')setupLinks(k,my);}render();
+    events=result.filter(Boolean);const first=!ready;ready=true;$('access').hidden=true;$('calendar').hidden=false;$('code').value='';$('generated').textContent='';$('secret').hidden=true;$('who').textContent=people[actor]+' · Horário de Brasília';status(connected?'Sincronizado':'Sem conexão');if(first){PaxAgendaExtras.setup(actor,render,()=>events,()=>selected);if(actor!=='paulo')setupLinks(k,my);const help=document.getElementById('pax-guide-agenda');help.hidden=false;help.onclick=()=>PaxGuide.show(actor,'agenda',true);PaxGuide.show(actor,'agenda');}render();
     if(result.some(x=>!x))status('Alguns registros não puderam ser lidos');
    }catch(e){if(my===generation)status('Erro ao ler agenda');}
   },()=>{if(my!==generation)return;detach();status('Acesso indisponível');$('error').textContent='O Firebase não autorizou a agenda. Nenhum dado foi gravado. Não altere as regras de segurança por conta própria.';$('access').hidden=false;$('calendar').hidden=true;$('unlock').disabled=false;$('confirm').disabled=false;});

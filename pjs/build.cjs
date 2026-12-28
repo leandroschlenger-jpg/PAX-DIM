@@ -31,11 +31,14 @@ const install='<button type="button" id="pax-install">Instalar PAX no dispositiv
 page=page.replace(card,()=>card+install);
 page=page.replace('</head>','<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/pax-icon-180.png">\n</head>');
 
-page=page.replace('</head>',()=>'<style>'+fs.readFileSync('pjs/agenda.css','utf8')+'</style>\n</head>');
-page=page.replace('</body>',()=>'<script>'+fs.readFileSync('pjs/agenda-extras.js','utf8')+'\n'+fs.readFileSync('pjs/agenda.js','utf8')+'\n'+fs.readFileSync('pwa/install.js','utf8')+'</script>\n</body>');
+page=page.replace('</head>',()=>'<style>'+fs.readFileSync('pjs/agenda.css','utf8')+'\n'+fs.readFileSync('pjs/guide.css','utf8')+'</style>\n</head>');
+page=page.replace('</body>',()=>'<script>'+fs.readFileSync('pjs/agenda-extras.js','utf8')+'\n'+fs.readFileSync('pjs/agenda.js','utf8')+'\n'+fs.readFileSync('pwa/install.js','utf8')+'\n'+fs.readFileSync('pjs/guide.js','utf8')+'</script>\n</body>');
+const bar='<button id="pax-guide-finance" type="button" aria-label="Rever tutorial financeiro">?</button>';
+assert.equal(page.split('<button id="logBtn"').length,2);
+page=page.replace('<button id="logBtn"',bar+'<button id="logBtn"');
 assert.ok(page.includes('id="lsav-pjs"'));
 assert.equal(page.split('v1.147.590').length,3);
-page=page.replaceAll('v1.147.590','v1.149.592');
+page=page.replaceAll('v1.147.590','v1.150.593');
 for (const id of ['lsav-pjs-sizai','lsav-pjs-crivo','lsav-pjs-triad','lsav-pjs-thays']) {
   assert.equal(page.split('id="'+id+'"').length,2,'Perfil ausente ou duplicado: '+id);
 }

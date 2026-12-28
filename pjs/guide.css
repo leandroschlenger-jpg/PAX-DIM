@@ -1,0 +1,25 @@
+.pax-guide{font-family:inherit;width:min(92vw,460px);max-height:92dvh;margin:auto;border:1px solid #3c4665;border-radius:30px;color:#f0f3ff;background:radial-gradient(ellipse at 50% 0%,#27365b 0%,#161e32 37%,#101524 85%);padding:0;box-shadow:0 24px 80px #0008;overflow:auto;z-index:100010}
+.pax-guide::backdrop{background:#050711bd;backdrop-filter:blur(7px)}
+.pax-guide-wrap{display:flex;flex-direction:column;gap:15px;align-items:stretch;padding:24px;animation:paxGuideIn .32s cubic-bezier(.2,.75,.2,1)}
+.pax-guide-header{display:flex;align-items:center;gap:12px;color:#b4c3ee;font-size:11px;letter-spacing:.06em}
+.pax-guide-header span{flex:1;text-align:right;color:#a0a9c4;letter-spacing:0}
+.pax-guide-dismiss{width:32px;height:32px;font-size:24px;line-height:1;color:#cbd7ff;background:#283653;border-radius:12px;flex:none}
+.pax-guide-orb{display:grid;place-items:center;align-self:center;width:90px;height:90px;border-radius:32px;background:linear-gradient(145deg,#7180ff,#3c4b9d);font-size:43px;color:white;box-shadow:0 10px 35px #546aff4f;animation:paxGuideGlow 2.5s ease-in-out infinite}
+.pax-guide h1{font-size:27px;line-height:1.16;text-align:center;letter-spacing:-.7px}
+.pax-guide-sub{font-size:15px;color:#c6cfe5;line-height:1.6;text-align:center;margin:0}
+.pax-guide-quote{border-radius:18px;background:#222d46;padding:18px;color:#edf2ff;line-height:1.65;font-size:16px;text-align:center;border:1px solid #3e4c70;margin:0}
+.pax-guide-source{display:block;color:#aebdeb;text-decoration:underline;font-size:11px;line-height:1.4;margin-top:12px}
+.pax-guide-primary,.pax-guide-secondary{padding:13px 16px;border-radius:14px;font-weight:750;font-size:15px;color:#fff;background:#6574da;text-align:center}
+.pax-guide-secondary{background:#222c42;color:#cdd7f6;border:1px solid #3a4664}
+.pax-guide-affirm{background:#183b36;color:#b1f2da;font-size:13px;line-height:1.55;padding:14px;border-radius:16px;text-align:center}
+.pax-guide-progress,.pax-guide-nav{display:flex;gap:7px}
+.pax-guide-progress span{flex:1;height:4px;border-radius:5px;background:#35415f}
+.pax-guide-progress .on{background:#94a1ff}
+.pax-guide-nav button{flex:1}
+#pax-guide-finance,#pax-guide-agenda{color:#c4d1ff;border:1px solid #36416d;background:#232d47;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.pax-guide button:focus-visible,.pax-guide a:focus-visible{outline:2px solid #bac6ff;outline-offset:2px}
+@keyframes paxGuideIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes paxGuideGlow{50%{transform:translateY(-3px);box-shadow:0 15px 42px #546aff60}}
+@media(prefers-reduced-motion:reduce){.pax-guide-wrap,.pax-guide-orb{animation:none}}
+@media(max-width:360px){.pax-guide-wrap{padding:17px;gap:11px}.pax-guide h1{font-size:24px}.pax-guide-orb{width:72px;height:72px;font-size:35px}#pax-guide-finance{padding:6px}}
+.paxag-head button#pax-guide-agenda{font-size:15px;padding:7px 11px;line-height:1.2}
